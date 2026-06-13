@@ -5,6 +5,8 @@ import javax.xml.stream.XMLOutputFactory;
 import javax.xml.stream.XMLStreamWriter;
 import java.io.StringWriter;
 
+import java.util.Arrays;
+
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class EidasNodeGeneratorTest {
@@ -35,5 +37,21 @@ public class EidasNodeGeneratorTest {
 
         String xml = stringWriter.toString();
         assertTrue(xml.contains(">private<"));
+    }
+
+    @Test
+    public void testRequestedAttributes() throws Exception {
+        EidasNodeGenerator generator = new EidasNodeGenerator("public", Arrays.asList("attr1", "attr2"));
+
+        StringWriter stringWriter = new StringWriter();
+        XMLStreamWriter xmlWriter = XMLOutputFactory.newInstance().createXMLStreamWriter(stringWriter);
+
+        generator.write(xmlWriter);
+
+        String xml = stringWriter.toString();
+        assertTrue(xml.contains("eidas:RequestedAttributes"));
+        assertTrue(xml.contains("Name=\"attr1\""));
+        assertTrue(xml.contains("Name=\"attr2\""));
+        assertTrue(xml.contains("isRequired=\"true\""));
     }
 }
