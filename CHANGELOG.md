@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.2.0] - 2026-06-13
+
+### Added
+- **Intelligent DNI Extraction**: Automated removal of eIDAS prefixes (like `ESP/ES/`) from `PersonIdentifier` attribute, simplifying user profile management.
+- **Enhanced Configuration SPI**: Introduced `ClaveSAMLIdentityProviderConfig` for type-safe access to Cl@ve specific settings.
+- **Dynamic Requested Attributes**: Administrators can now configure which eIDAS attributes to request from the gateway via the Keycloak UI.
+- **AuthnRequest Extension Support**: The provider now automatically injects eIDAS `SPType` and `RequestedAttributes` into SAML AuthnRequests.
+- **Advanced Binding Support**: Added explicit support for selecting SAML POST or Redirect bindings for AuthnRequests.
+
+### Improved
+- **Logging & Traceability**: Enhanced debug logging for SAML flows, including issuer, destination, and locale information.
+- **Professional Defaults**: Updated default requested attributes to include PersonIdentifier, GivenName, and FamilyName.
+
 ## [1.1.0] - 2026-06-05
 
 ### Added

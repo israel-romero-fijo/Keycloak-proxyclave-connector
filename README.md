@@ -13,6 +13,8 @@ Este proyecto proporciona un conector profesional (Identity Provider) para Keycl
 - **Mapeo de Atributos**: Incluye un `Clave Attribute Importer` para extraer información de la aserción SAML.
 - **Internacionalización**: Soporte para mensajes en Inglés y Español.
 - **Configuración Optimizada**: Valores por defecto ajustados para Cl@ve (firmas activas, RSA_SHA256, Persistent NameID).
+- **Extracción de DNI**: Limpieza automática de prefijos eIDAS (ej. `ESP/ES/`) en el mapeo de atributos.
+- **Atributos Dinámicos**: Configuración de atributos solicitados desde la consola de administración.
 
 ## Requisitos
 
@@ -43,6 +45,8 @@ El archivo JAR se generará en `target/keycloak-clave-connector-1.0.0-SNAPSHOT.j
 - **eIDAS Level of Assurance**:
   - `Substantial`: Valor por defecto, recomendado para la mayoría de trámites.
   - `High`: Para trámites que requieran el máximo nivel de seguridad.
+- **Atributos Solicitados**: Lista configurable de URIs de atributos a solicitar al nodo eIDAS.
+- **Extracción Inteligente de DNI**: Opción para normalizar el DNI/NIE eliminando el formato eIDAS.
 
 ### Mapeo de Atributos (Cl@ve Attributes)
 1. Copia el archivo JAR a la carpeta `providers/` de Keycloak.
