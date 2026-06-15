@@ -16,6 +16,19 @@ All notable changes to this project are documented in this file.
 - **Enhanced Documentation**: Overhauled `README.md` with detailed integration guides, attribute tables, and configuration tips.
 - **SAML Security Defaults**: Refined default configuration to include persistent NameID policy and mandatory signed requests.
 
+## [1.2.0] - 2026-06-15
+
+### Added
+- **Intelligent DNI Extraction**: `ClaveAttributeMapper` now automatically cleans eIDAS-formatted document identifiers (e.g., extracting `12345678Z` from `ESP/ES/12345678Z`).
+- **Dynamic Requested Attributes**: Administrators can now configure which eIDAS attributes to request directly from the Keycloak UI.
+- **ProviderName Support**: Added support for the `ProviderName` SAML attribute, allowing organizations to display their official name in the Cl@ve gateway.
+- **Advanced Configuration SPI**: Implemented `ClaveSAMLIdentityProviderConfig` for better management of Cl@ve-specific properties.
+- **Enhanced Debugging**: Added detailed trace logging for SAML AuthnRequest generation.
+
+### Changed
+- **XML Stream Processing**: Refined eIDAS XML generation with robust namespace handling using `javax.xml.stream`.
+- **Binding Flexibility**: Improved handling of AuthnRequest bindings, correctly respecting POST/Redirect configuration.
+
 ### Technical Details
 - Registered SPI services in `META-INF/services`.
 - Added `theme-resources/messages` for localization.

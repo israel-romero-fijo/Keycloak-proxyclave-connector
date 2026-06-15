@@ -10,7 +10,9 @@ Este proyecto proporciona un conector profesional (Identity Provider) para Keycl
 - ID del proveedor: `clave-saml`.
 - **Soporte EIDAS**: Inyección automática de la extensión `SPType` (Public/Private) requerida por el nodo eIDAS.
 - **Nivel de Aseguramiento (LoA)**: Configuración configurable del LoA solicitado (Low, Substantial, High).
-- **Mapeo de Atributos**: Incluye un `Clave Attribute Importer` para extraer información de la aserción SAML.
+- **Nombre del Proveedor**: Permite definir el `ProviderName` que visualiza el ciudadano en la pasarela.
+- **Atributos Dinámicos**: Configuración de `RequestedAttributes` eIDAS directamente desde la interfaz.
+- **Mapeo de Atributos Inteligente**: Incluye un `Clave Attribute Importer` con limpieza automática de identificadores eIDAS (extracción de DNI).
 - **Internacionalización**: Soporte para mensajes en Inglés y Español.
 - **Configuración Optimizada**: Valores por defecto ajustados para Cl@ve (firmas activas, RSA_SHA256, Persistent NameID).
 
@@ -28,14 +30,14 @@ Para generar el artefacto profesional:
 mvn clean package
 ```
 
-1. Copia `target/keycloak-clave-connector-1.0.0-SNAPSHOT.jar` al directorio `providers/` de Keycloak.
+1. Copia `target/keycloak-clave-connector-1.2.0-SNAPSHOT.jar` al directorio `providers/` de Keycloak.
 2. Ejecuta `kc.sh build` (opcional según el modo de despliegue).
 3. Inicia Keycloak.
 
 ## Configuración Detallada
 
 ### Parámetros del Proveedor de Identidad
-El archivo JAR se generará en `target/keycloak-clave-connector-1.0.0-SNAPSHOT.jar`.
+El archivo JAR se generará en `target/keycloak-clave-connector-1.2.0-SNAPSHOT.jar`.
 
 - **eIDAS SP Type**:
   - `Public`: Para organismos de la Administración Pública.
@@ -43,6 +45,8 @@ El archivo JAR se generará en `target/keycloak-clave-connector-1.0.0-SNAPSHOT.j
 - **eIDAS Level of Assurance**:
   - `Substantial`: Valor por defecto, recomendado para la mayoría de trámites.
   - `High`: Para trámites que requieran el máximo nivel de seguridad.
+- **Provider Name**: Tu nombre oficial (ej. "Ayuntamiento de Springfield").
+- **Requested Attributes**: Lista separada por comas de URIs eIDAS.
 
 ### Mapeo de Atributos (Cl@ve Attributes)
 1. Copia el archivo JAR a la carpeta `providers/` de Keycloak.
@@ -59,8 +63,10 @@ Cl@ve devuelve una serie de atributos en la respuesta SAML. Puedes mapearlos usa
 
 ### Mapeo de Atributos
 
-Para importar datos como el DNI, añade un "Mapper" de tipo **Cl@ve Attribute Importer** al proveedor configurado. Los atributos comunes enviados por Cl@ve incluyen:
-- `http://eidas.europa.eu/attributes/naturalperson/PersonIdentifier` (DNI/NIE)
+Para importar datos como el DNI, añade un "Mapper" de tipo **Cl@ve Attribute Importer** al proveedor configurado. Este mapper detecta automáticamente el formato eIDAS (ej. `ESP/ES/12345678Z`) y extrae únicamente la parte significativa (`12345678Z`).
+
+Los atributos comunes enviados por Cl@ve incluyen:
+- `http://eidas.europa.eu/attributes/naturalperson/PersonIdentifier` (DNI/NIE - Autolimpiado)
 - `http://eidas.europa.eu/attributes/naturalperson/CurrentGivenName` (Nombre)
 - `http://eidas.europa.eu/attributes/naturalperson/CurrentFamilyName` (Apellidos)
 
