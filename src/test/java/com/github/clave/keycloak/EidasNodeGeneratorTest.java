@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Test;
 import javax.xml.stream.XMLOutputFactory;
 import javax.xml.stream.XMLStreamWriter;
 import java.io.StringWriter;
+import java.util.Collections;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -11,7 +13,7 @@ public class EidasNodeGeneratorTest {
 
     @Test
     public void testEidasNodeGeneratorPublic() throws Exception {
-        EidasNodeGenerator generator = new EidasNodeGenerator("public");
+        EidasNodeGenerator generator = new EidasNodeGenerator("public", Collections.emptyList());
 
         StringWriter stringWriter = new StringWriter();
         XMLStreamWriter xmlWriter = XMLOutputFactory.newInstance().createXMLStreamWriter(stringWriter);
@@ -26,7 +28,7 @@ public class EidasNodeGeneratorTest {
 
     @Test
     public void testEidasNodeGeneratorPrivate() throws Exception {
-        EidasNodeGenerator generator = new EidasNodeGenerator("private");
+        EidasNodeGenerator generator = new EidasNodeGenerator("private", Collections.emptyList());
 
         StringWriter stringWriter = new StringWriter();
         XMLStreamWriter xmlWriter = XMLOutputFactory.newInstance().createXMLStreamWriter(stringWriter);
@@ -35,5 +37,22 @@ public class EidasNodeGeneratorTest {
 
         String xml = stringWriter.toString();
         assertTrue(xml.contains(">private<"));
+    }
+
+    @Test
+    public void testEidasNodeGeneratorWithRequestedAttributes() throws Exception {
+        List<String> attrs = List.of("attr1", "attr2");
+        EidasNodeGenerator generator = new EidasNodeGenerator("public", attrs);
+
+        StringWriter stringWriter = new StringWriter();
+        XMLStreamWriter xmlWriter = XMLOutputFactory.newInstance().createXMLStreamWriter(stringWriter);
+
+        generator.write(xmlWriter);
+
+        String xml = stringWriter.toString();
+        assertTrue(xml.contains("eidas:RequestedAttributes"));
+        assertTrue(xml.contains("Name=\"attr1\""));
+        assertTrue(xml.contains("Name=\"attr2\""));
+        assertTrue(xml.contains("isRequired=\"true\""));
     }
 }

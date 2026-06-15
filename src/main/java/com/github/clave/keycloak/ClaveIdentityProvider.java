@@ -5,6 +5,7 @@ import org.keycloak.broker.provider.AuthenticationRequest;
 import org.keycloak.broker.saml.SAMLIdentityProvider;
 import org.keycloak.broker.saml.SAMLIdentityProviderConfig;
 import org.keycloak.dom.saml.v2.protocol.AuthnContextComparisonType;
+import org.w3c.dom.Document;
 import org.keycloak.models.KeycloakSession;
 import org.keycloak.models.RealmModel;
 import org.keycloak.protocol.saml.JaxrsSAML2BindingBuilder;
@@ -15,7 +16,6 @@ import org.keycloak.crypto.KeyWrapper;
 import org.keycloak.crypto.KeyUse;
 import org.keycloak.crypto.Algorithm;
 import org.keycloak.saml.SignatureAlgorithm;
-import org.jboss.logging.Logger;
 
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
@@ -33,8 +33,13 @@ public class ClaveIdentityProvider extends SAMLIdentityProvider {
 
     private static final Logger logger = Logger.getLogger(ClaveIdentityProvider.class);
 
-    public ClaveIdentityProvider(KeycloakSession session, SAMLIdentityProviderConfig config) {
+    public ClaveIdentityProvider(KeycloakSession session, ClaveSAMLIdentityProviderConfig config) {
         super(session, config, org.keycloak.saml.validators.DestinationValidator.forProtocolMap(null));
+    }
+
+    @Override
+    public ClaveSAMLIdentityProviderConfig getConfig() {
+        return (ClaveSAMLIdentityProviderConfig) super.getConfig();
     }
 
     @Override
@@ -45,6 +50,11 @@ public class ClaveIdentityProvider extends SAMLIdentityProvider {
             String issuerURL = getEntityId(uriInfo, realm);
             String destinationUrl = getConfig().getSingleSignOnServiceUrl();
 
+            if (logger.isDebugEnabled()) {
+                logger.debugf("Preparing Cl@ve SAML AuthnRequest: Issuer=%s, Destination=%s",
+                        issuerURL, destinationUrl);
+            }
+
             SAML2AuthnRequestBuilder build = new SAML2AuthnRequestBuilder()
                 .destination(destinationUrl)
                 .issuer(issuerURL)
@@ -52,19 +62,21 @@ public class ClaveIdentityProvider extends SAMLIdentityProvider {
                 .isPassive(false)
                 .nameIdPolicy(SAML2NameIDPolicyBuilder.format(getConfig().getNameIDPolicyFormat()));
 
-            // Add SPType extension
-            String spType = getConfig().getConfig().getOrDefault(ClaveIdentityProviderFactory.CLAVE_SP_TYPE, "public");
-            build.addExtension(new EidasNodeGenerator(spType));
+            // Add SPType and RequestedAttributes extensions
+            build.addExtension(new EidasNodeGenerator(getConfig().getSpType(), getConfig().getRequestedAttributes()));
 
             // Add RequestedAuthnContext (LoA)
-            String loa = getConfig().getConfig().get(ClaveIdentityProviderFactory.CLAVE_LOA);
-            if (loa == null || loa.isEmpty()) {
-                loa = ClaveIdentityProviderFactory.LOA_SUBSTANTIAL;
-            }
-
             build.requestedAuthnContext(new SAML2RequestedAuthnContextBuilder()
                 .setComparison(AuthnContextComparisonType.MINIMUM)
-                .addAuthnContextClassRef(loa));
+                .addAuthnContextClassRef(getConfig().getLoa()));
+
+            Document doc = build.toDocument();
+
+            // Add ProviderName if configured
+            String providerName = getConfig().getClaveProviderName();
+            if (providerName != null && !providerName.isEmpty()) {
+                doc.getDocumentElement().setAttribute("ProviderName", providerName);
+            }
 
             // Create Binding Builder
             JaxrsSAML2BindingBuilder binding = new JaxrsSAML2BindingBuilder(session)
@@ -88,7 +100,11 @@ public class ClaveIdentityProvider extends SAMLIdentityProvider {
                 }
             }
 
-            return binding.redirectBinding(build.toDocument()).request(destinationUrl);
+            if (getConfig().isPostBindingAuthnRequest()) {
+                return binding.postBinding(doc).request(destinationUrl);
+            } else {
+                return binding.redirectBinding(doc).request(destinationUrl);
+            }
 
         } catch (Exception e) {
             logger.error("Error preparing Cl@ve SAML request", e);
