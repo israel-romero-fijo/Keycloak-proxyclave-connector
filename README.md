@@ -10,6 +10,9 @@ Este proyecto proporciona un conector profesional (Identity Provider) para Keycl
 - ID del proveedor: `clave-saml`.
 - **Soporte EIDAS**: Inyección automática de la extensión `SPType` (Public/Private) requerida por el nodo eIDAS.
 - **Nivel de Aseguramiento (LoA)**: Configuración configurable del LoA solicitado (Low, Substantial, High).
+- **Atributos Solicitados**: Configuración dinámica de atributos eIDAS a solicitar en el AuthnRequest.
+- **Extracción Inteligente de DNI**: Limpieza automática de prefijos eIDAS (`ESP/ES/`) en el mapeo de atributos.
+- **Soporte ProviderName**: Visualización del nombre oficial de tu organización en la pasarela Cl@ve.
 - **Mapeo de Atributos**: Incluye un `Clave Attribute Importer` para extraer información de la aserción SAML.
 - **Internacionalización**: Soporte para mensajes en Inglés y Español.
 - **Configuración Optimizada**: Valores por defecto ajustados para Cl@ve (firmas activas, RSA_SHA256, Persistent NameID).
@@ -56,6 +59,8 @@ Cl@ve devuelve una serie de atributos en la respuesta SAML. Puedes mapearlos usa
    - **Single Sign-On Service URL**: URL del nodo eIDAS / Cl@ve.
    - **eIDAS SP Type**: Selecciona si tu organización es `public` o `private`.
    - **eIDAS Level of Assurance**: Selecciona el nivel mínimo requerido (ej. `Sustancial`).
+   - **Requested Attributes**: Lista de URIs separadas por comas (ej. `http://eidas.europa.eu/attributes/naturalperson/CurrentGivenName`).
+   - **Provider Name**: El nombre que aparecerá en la pantalla de Cl@ve (ej. `Ayuntamiento de Ejemplo`).
 
 ### Mapeo de Atributos
 

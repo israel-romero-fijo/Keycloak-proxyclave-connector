@@ -33,8 +33,13 @@ public class ClaveIdentityProvider extends SAMLIdentityProvider {
 
     private static final Logger logger = Logger.getLogger(ClaveIdentityProvider.class);
 
-    public ClaveIdentityProvider(KeycloakSession session, SAMLIdentityProviderConfig config) {
+    public ClaveIdentityProvider(KeycloakSession session, ClaveSAMLIdentityProviderConfig config) {
         super(session, config, org.keycloak.saml.validators.DestinationValidator.forProtocolMap(null));
+    }
+
+    @Override
+    public ClaveSAMLIdentityProviderConfig getConfig() {
+        return (ClaveSAMLIdentityProviderConfig) super.getConfig();
     }
 
     @Override
@@ -52,19 +57,20 @@ public class ClaveIdentityProvider extends SAMLIdentityProvider {
                 .isPassive(false)
                 .nameIdPolicy(SAML2NameIDPolicyBuilder.format(getConfig().getNameIDPolicyFormat()));
 
-            // Add SPType extension
-            String spType = getConfig().getConfig().getOrDefault(ClaveIdentityProviderFactory.CLAVE_SP_TYPE, "public");
-            build.addExtension(new EidasNodeGenerator(spType));
+            // Add SPType and RequestedAttributes extension
+            build.addExtension(new EidasNodeGenerator(getConfig().getSpType(), getConfig().getRequestedAttributes()));
 
             // Add RequestedAuthnContext (LoA)
-            String loa = getConfig().getConfig().get(ClaveIdentityProviderFactory.CLAVE_LOA);
-            if (loa == null || loa.isEmpty()) {
-                loa = ClaveIdentityProviderFactory.LOA_SUBSTANTIAL;
-            }
-
             build.requestedAuthnContext(new SAML2RequestedAuthnContextBuilder()
                 .setComparison(AuthnContextComparisonType.MINIMUM)
-                .addAuthnContextClassRef(loa));
+                .addAuthnContextClassRef(getConfig().getLoa()));
+
+            org.w3c.dom.Document authnDoc = build.toDocument();
+
+            // Add ProviderName if configured
+            if (getConfig().getProviderName() != null && !getConfig().getProviderName().isEmpty()) {
+                authnDoc.getDocumentElement().setAttribute("ProviderName", getConfig().getProviderName());
+            }
 
             // Create Binding Builder
             JaxrsSAML2BindingBuilder binding = new JaxrsSAML2BindingBuilder(session)
@@ -88,7 +94,11 @@ public class ClaveIdentityProvider extends SAMLIdentityProvider {
                 }
             }
 
-            return binding.redirectBinding(build.toDocument()).request(destinationUrl);
+            if (getConfig().isPostBindingAuthnRequest()) {
+                return binding.postBinding(authnDoc).request(destinationUrl);
+            } else {
+                return binding.redirectBinding(authnDoc).request(destinationUrl);
+            }
 
         } catch (Exception e) {
             logger.error("Error preparing Cl@ve SAML request", e);
