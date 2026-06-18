@@ -10,8 +10,11 @@ Este proyecto proporciona un conector profesional (Identity Provider) para Keycl
 - ID del proveedor: `clave-saml`.
 - **Soporte EIDAS**: Inyección automática de la extensión `SPType` (Public/Private) requerida por el nodo eIDAS.
 - **Nivel de Aseguramiento (LoA)**: Configuración configurable del LoA solicitado (Low, Substantial, High).
-- **Mapeo de Atributos**: Incluye un `Clave Attribute Importer` para extraer información de la aserción SAML.
-- **Internacionalización**: Soporte para mensajes en Inglés y Español.
+- **Nombre del Proveedor**: Soporte para `ProviderName` para mostrar el nombre de tu organización en Cl@ve.
+- **Extracción Inteligente de DNI**: Limpieza automática de prefijos eIDAS en el mapeo de atributos.
+- **Atributos Configurables**: Selección de atributos eIDAS a solicitar en el AuthnRequest.
+- **Mapeo de Atributos**: Incluye un `Clave Attribute Importer` optimizado para extraer información de la aserción SAML.
+- **Internacionalización**: Soporte completo para mensajes en Inglés y Español.
 - **Configuración Optimizada**: Valores por defecto ajustados para Cl@ve (firmas activas, RSA_SHA256, Persistent NameID).
 
 ## Requisitos
@@ -37,6 +40,7 @@ mvn clean package
 ### Parámetros del Proveedor de Identidad
 El archivo JAR se generará en `target/keycloak-clave-connector-1.0.0-SNAPSHOT.jar`.
 
+- **Provider Name**: El nombre de tu organización que aparecerá en la pantalla de Cl@ve.
 - **eIDAS SP Type**:
   - `Public`: Para organismos de la Administración Pública.
   - `Private`: Para entidades privadas autorizadas.
@@ -56,13 +60,19 @@ Cl@ve devuelve una serie de atributos en la respuesta SAML. Puedes mapearlos usa
    - **Single Sign-On Service URL**: URL del nodo eIDAS / Cl@ve.
    - **eIDAS SP Type**: Selecciona si tu organización es `public` o `private`.
    - **eIDAS Level of Assurance**: Selecciona el nivel mínimo requerido (ej. `Sustancial`).
+- **Atributos Solicitados**: URIs de los atributos que se pedirán al nodo eIDAS.
 
 ### Mapeo de Atributos
 
-Para importar datos como el DNI, añade un "Mapper" de tipo **Cl@ve Attribute Importer** al proveedor configurado. Los atributos comunes enviados por Cl@ve incluyen:
+Para importar datos como el DNI, añade un "Mapper" de tipo **Cl@ve Attribute Importer** al proveedor configurado.
+
+**Extracción Inteligente de DNI**: Si activas esta opción en el mapper, el conector transformará valores como `ESP/ES/12345678Z` en simplemente `12345678Z`.
+
+Los atributos comunes enviados por Cl@ve incluyen:
 - `http://eidas.europa.eu/attributes/naturalperson/PersonIdentifier` (DNI/NIE)
 - `http://eidas.europa.eu/attributes/naturalperson/CurrentGivenName` (Nombre)
 - `http://eidas.europa.eu/attributes/naturalperson/CurrentFamilyName` (Apellidos)
+- `http://eidas.europa.eu/attributes/naturalperson/DateOfBirth` (Fecha de nacimiento)
 
 ## Desarrollo y Calidad
 
