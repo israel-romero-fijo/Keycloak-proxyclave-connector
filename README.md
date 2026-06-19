@@ -10,8 +10,11 @@ Este proyecto proporciona un conector profesional (Identity Provider) para Keycl
 - ID del proveedor: `clave-saml`.
 - **Soporte EIDAS**: Inyección automática de la extensión `SPType` (Public/Private) requerida por el nodo eIDAS.
 - **Nivel de Aseguramiento (LoA)**: Configuración configurable del LoA solicitado (Low, Substantial, High).
-- **Mapeo de Atributos**: Incluye un `Clave Attribute Importer` para extraer información de la aserción SAML.
-- **Internacionalización**: Soporte para mensajes en Inglés y Español.
+- **Mapeo de Atributos con Extracción Inteligente**: Incluye un `Cl@ve Attribute Importer` que puede limpiar automáticamente prefijos eIDAS (ej. `ESP/ES/`).
+- **Personalización de Marca**: Soporte para `ProviderName` para mostrar el nombre oficial de tu organización en la pasarela.
+- **Extensiones eIDAS Avanzadas**: Inyección configurable de `RequestedAttributes` y `SPType`.
+- **Internacionalización**: Soporte completo para mensajes en Inglés y Español.
+- **Calidad Profesional**: Logs detallados para depuración, suite de pruebas unitarias y CI/CD integrado.
 - **Configuración Optimizada**: Valores por defecto ajustados para Cl@ve (firmas activas, RSA_SHA256, Persistent NameID).
 
 ## Requisitos
@@ -45,21 +48,24 @@ El archivo JAR se generará en `target/keycloak-clave-connector-1.0.0-SNAPSHOT.j
   - `High`: Para trámites que requieran el máximo nivel de seguridad.
 
 ### Mapeo de Atributos (Cl@ve Attributes)
-1. Copia el archivo JAR a la carpeta `providers/` de Keycloak.
-2. Ejecuta `kc.sh build` (si usas Quarkus) y reinicia el servicio.
 
 Cl@ve devuelve una serie de atributos en la respuesta SAML. Puedes mapearlos usando el **Cl@ve User Attribute Mapper** incluido:
 
 1. Crea un nuevo Identity Provider de tipo **Cl@ve**.
-2. Parámetros clave:
-   - **Service Provider Entity ID**: Tu identificador oficial registrado en Cl@ve.
-   - **Single Sign-On Service URL**: URL del nodo eIDAS / Cl@ve.
-   - **eIDAS SP Type**: Selecciona si tu organización es `public` o `private`.
-   - **eIDAS Level of Assurance**: Selecciona el nivel mínimo requerido (ej. `Sustancial`).
+2. Parámetros avanzados:
+   - **Provider Name**: El nombre de tu organismo que verá el ciudadano.
+   - **eIDAS SP Type**: `public` o `private`.
+   - **eIDAS Level of Assurance**: Nivel mínimo requerido (ej. `Sustancial`).
+   - **Requested Attributes**: Lista de atributos eIDAS a solicitar.
 
-### Mapeo de Atributos
+### Mapeo Inteligente de Atributos
 
-Para importar datos como el DNI, añade un "Mapper" de tipo **Cl@ve Attribute Importer** al proveedor configurado. Los atributos comunes enviados por Cl@ve incluyen:
+Para importar datos como el DNI, añade un "Mapper" de tipo **Cl@ve Attribute Importer**.
+
+**Características especiales del Mapper:**
+- **Extracción Inteligente de DNI**: Si se activa, el mapper eliminará automáticamente el prefijo `ESP/ES/` que eIDAS añade al identificador de persona, dejando solo el DNI/NIE limpio.
+
+Atributos comunes enviados por Cl@ve:
 - `http://eidas.europa.eu/attributes/naturalperson/PersonIdentifier` (DNI/NIE)
 - `http://eidas.europa.eu/attributes/naturalperson/CurrentGivenName` (Nombre)
 - `http://eidas.europa.eu/attributes/naturalperson/CurrentFamilyName` (Apellidos)

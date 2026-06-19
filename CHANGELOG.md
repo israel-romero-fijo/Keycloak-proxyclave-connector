@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.2.0] - 2026-06-19
+
+### Added
+- **Intelligent DNI Extraction**: New feature in `ClaveAttributeMapper` to automatically clean eIDAS-formatted identifiers (e.g., removing `ESP/ES/` prefix).
+- **Advanced eIDAS Extensions**: Support for `RequestedAttributes` in SAML AuthnRequests, configurable via UI.
+- **ProviderName Support**: Ability to set the official organization name to be displayed in the Cl@ve gateway.
+- **CI/CD Integration**: Added GitHub Actions workflow for automated build and testing.
+- **Professional Logging**: Enhanced debug-level logging for SAML request parameters to facilitate troubleshooting.
+
+### Changed
+- **Configuration Refactoring**: Introduced `ClaveSAMLIdentityProviderConfig` for a cleaner and more typed configuration management.
+- **Improved UI**: Added new labels, tooltips, and default values for professional integrations.
+
 ## [1.1.0] - 2026-06-05
 
 ### Added
