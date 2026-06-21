@@ -4,23 +4,23 @@ Este proyecto proporciona un conector profesional (Identity Provider) para Keycl
 
 ## Características Profesionales
 
-- Implementación basada en SAML 2.0.
-- Preparado para la integración como Service Provider (SP) en Keycloak.
-- Nombre del proveedor: `Cl@ve`.
-- ID del proveedor: `clave-saml`.
-- **Soporte EIDAS**: Inyección automática de la extensión `SPType` (Public/Private) requerida por el nodo eIDAS.
-- **Nivel de Aseguramiento (LoA)**: Configuración configurable del LoA solicitado (Low, Substantial, High).
-- **Mapeo de Atributos**: Incluye un `Clave Attribute Importer` para extraer información de la aserción SAML.
-- **Internacionalización**: Soporte para mensajes en Inglés y Español.
-- **Configuración Optimizada**: Valores por defecto ajustados para Cl@ve (firmas activas, RSA_SHA256, Persistent NameID).
+- **Implementación SAML 2.0 Robusta**: Basada en los estándares oficiales de integración de Cl@ve 2.0.
+- **Soporte eIDAS Nativo**: Inyección automática de extensiones `SPType` (Public/Private) y `RequestedAttributes` requeridas por el nodo eIDAS.
+- **Nivel de Aseguramiento (LoA)**: Configuración sencilla del LoA solicitado (Low, Substantial, High) vía consola de administración.
+- **ProviderName Personalizable**: Permite configurar el nombre de la organización que se muestra en la pasarela de Cl@ve.
+- **Mapeo de Atributos Inteligente**:
+  - **Limpieza de DNI**: Extracción automática del número de documento eliminando prefijos eIDAS (ej. `ESP/ES/12345678Z` -> `12345678Z`).
+  - **Atributos Configurables**: Define qué atributos eIDAS solicitar en la petición de autenticación.
+- **Internacionalización completa**: Mensajes y descripciones disponibles en Español e Inglés.
+- **Seguridad por defecto**: Configurado con algoritmos de firma modernos (`RSA_SHA256`) y políticas de NameID persistentes.
 
 ## Requisitos
 
-- Java 17+
+- Java 17+ (Compatible con Java 21)
 - Maven 3.x
 - Keycloak 24.x o superior
 
-## Compilación
+## Instalación y Compilación
 
 Para generar el artefacto profesional:
 
@@ -28,48 +28,45 @@ Para generar el artefacto profesional:
 mvn clean package
 ```
 
-1. Copia `target/keycloak-clave-connector-1.0.0-SNAPSHOT.jar` al directorio `providers/` de Keycloak.
-2. Ejecuta `kc.sh build` (opcional según el modo de despliegue).
+1. Copia `target/keycloak-clave-connector-1.2.0-SNAPSHOT.jar` al directorio `providers/` de Keycloak.
+2. Ejecuta `kc.sh build`.
 3. Inicia Keycloak.
 
 ## Configuración Detallada
 
 ### Parámetros del Proveedor de Identidad
-El archivo JAR se generará en `target/keycloak-clave-connector-1.0.0-SNAPSHOT.jar`.
+
+Al crear un nuevo proveedor de tipo **Cl@ve**, dispondrás de las siguientes opciones profesionales:
 
 - **eIDAS SP Type**:
-  - `Public`: Para organismos de la Administración Pública.
+  - `Public`: (Por defecto) Para organismos de la Administración Pública.
   - `Private`: Para entidades privadas autorizadas.
-- **eIDAS Level of Assurance**:
-  - `Substantial`: Valor por defecto, recomendado para la mayoría de trámites.
-  - `High`: Para trámites que requieran el máximo nivel de seguridad.
+- **eIDAS Level of Assurance**: Nivel mínimo de seguridad requerido. Recomendado: `Substantial`.
+- **Atributos Solicitados**: Lista separada por comas de los URIs eIDAS que se solicitarán (ej. PersonIdentifier, CurrentGivenName, etc.).
+- **Nombre del Proveedor (ProviderName)**: El nombre de tu aplicación que verá el ciudadano en la pantalla de Cl@ve.
 
-### Mapeo de Atributos (Cl@ve Attributes)
-1. Copia el archivo JAR a la carpeta `providers/` de Keycloak.
-2. Ejecuta `kc.sh build` (si usas Quarkus) y reinicia el servicio.
+### Mapeo de Atributos (Cl@ve Attribute Importer)
 
-Cl@ve devuelve una serie de atributos en la respuesta SAML. Puedes mapearlos usando el **Cl@ve User Attribute Mapper** incluido:
+Para importar datos del ciudadano, utiliza el mapper **Cl@ve Attribute Importer**:
 
-1. Crea un nuevo Identity Provider de tipo **Cl@ve**.
-2. Parámetros clave:
-   - **Service Provider Entity ID**: Tu identificador oficial registrado en Cl@ve.
-   - **Single Sign-On Service URL**: URL del nodo eIDAS / Cl@ve.
-   - **eIDAS SP Type**: Selecciona si tu organización es `public` o `private`.
-   - **eIDAS Level of Assurance**: Selecciona el nivel mínimo requerido (ej. `Sustancial`).
+1. Ve a la pestaña **Mappers** de tu proveedor Cl@ve.
+2. Añade un mapper de tipo **Cl@ve Attribute Importer**.
+3. **Limpiar DNI eIDAS**: Activa esta opción para que el identificador llegue limpio a tu base de datos de usuarios (sin el prefijo `ESP/ES/`).
 
-### Mapeo de Atributos
-
-Para importar datos como el DNI, añade un "Mapper" de tipo **Cl@ve Attribute Importer** al proveedor configurado. Los atributos comunes enviados por Cl@ve incluyen:
-- `http://eidas.europa.eu/attributes/naturalperson/PersonIdentifier` (DNI/NIE)
-- `http://eidas.europa.eu/attributes/naturalperson/CurrentGivenName` (Nombre)
-- `http://eidas.europa.eu/attributes/naturalperson/CurrentFamilyName` (Apellidos)
+#### Atributos Comunes:
+| Atributo eIDAS | Descripción |
+| :--- | :--- |
+| `http://eidas.europa.eu/attributes/naturalperson/PersonIdentifier` | DNI/NIE del usuario |
+| `http://eidas.europa.eu/attributes/naturalperson/CurrentGivenName` | Nombre de pila |
+| `http://eidas.europa.eu/attributes/naturalperson/CurrentFamilyName` | Apellidos |
+| `http://eidas.europa.eu/attributes/naturalperson/DateOfBirth` | Fecha de nacimiento |
 
 ## Desarrollo y Calidad
 
-El proyecto sigue los estándares de desarrollo de Keycloak, utilizando:
-- **JBoss Logging** para el sistema de trazas.
-- **JUnit 5 y Mockito** para pruebas unitarias.
-- **SPI de Keycloak** para la extensibilidad.
+El proyecto está diseñado siguiendo las mejores prácticas de Keycloak:
+- **JBoss Logging**: Sistema de trazas integrado para depuración profesional.
+- **Tests Unitarios**: Cobertura de lógica de configuración, generación de XML y transformación de atributos con JUnit 5 y Mockito.
+- **SPI Nativo**: Extensión limpia de las clases base de Keycloak para garantizar compatibilidad futura.
 
 ---
-*Desarrollado para garantizar integraciones seguras y eficientes con la administración pública española.*
+*Desarrollado para garantizar integraciones seguras, eficientes y conformes con el esquema nacional de identidad en España.*
