@@ -15,7 +15,8 @@ import org.keycloak.crypto.KeyWrapper;
 import org.keycloak.crypto.KeyUse;
 import org.keycloak.crypto.Algorithm;
 import org.keycloak.saml.SignatureAlgorithm;
-import org.jboss.logging.Logger;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
 
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
@@ -44,27 +45,35 @@ public class ClaveIdentityProvider extends SAMLIdentityProvider {
             RealmModel realm = request.getRealm();
             String issuerURL = getEntityId(uriInfo, realm);
             String destinationUrl = getConfig().getSingleSignOnServiceUrl();
+            ClaveSAMLIdentityProviderConfig config = (ClaveSAMLIdentityProviderConfig) getConfig();
+
+            if (logger.isDebugEnabled()) {
+                logger.debugf("Preparing Cl@ve SAML AuthnRequest. Issuer: %s, Destination: %s, SPType: %s, LoA: %s",
+                        issuerURL, destinationUrl, config.getSpType(), config.getLoa());
+            }
 
             SAML2AuthnRequestBuilder build = new SAML2AuthnRequestBuilder()
                 .destination(destinationUrl)
                 .issuer(issuerURL)
-                .forceAuthn(getConfig().isForceAuthn())
+                .forceAuthn(config.isForceAuthn())
                 .isPassive(false)
-                .nameIdPolicy(SAML2NameIDPolicyBuilder.format(getConfig().getNameIDPolicyFormat()));
+                .nameIdPolicy(SAML2NameIDPolicyBuilder.format(config.getNameIDPolicyFormat()));
 
-            // Add SPType extension
-            String spType = getConfig().getConfig().getOrDefault(ClaveIdentityProviderFactory.CLAVE_SP_TYPE, "public");
-            build.addExtension(new EidasNodeGenerator(spType));
+            // Add extensions (SPType and RequestedAttributes)
+            build.addExtension(new EidasNodeGenerator(config.getSpType(), config.getRequestedAttributes()));
 
             // Add RequestedAuthnContext (LoA)
-            String loa = getConfig().getConfig().get(ClaveIdentityProviderFactory.CLAVE_LOA);
-            if (loa == null || loa.isEmpty()) {
-                loa = ClaveIdentityProviderFactory.LOA_SUBSTANTIAL;
-            }
-
             build.requestedAuthnContext(new SAML2RequestedAuthnContextBuilder()
                 .setComparison(AuthnContextComparisonType.MINIMUM)
-                .addAuthnContextClassRef(loa));
+                .addAuthnContextClassRef(config.getLoa()));
+
+            Document authnDoc = build.toDocument();
+
+            // Support for ProviderName (Cl@ve 2.0 requirement for some gateways)
+            if (config.getProviderName() != null && !config.getProviderName().isEmpty()) {
+                Element authnRequest = authnDoc.getDocumentElement();
+                authnRequest.setAttribute("ProviderName", config.getProviderName());
+            }
 
             // Create Binding Builder
             JaxrsSAML2BindingBuilder binding = new JaxrsSAML2BindingBuilder(session)
@@ -88,7 +97,7 @@ public class ClaveIdentityProvider extends SAMLIdentityProvider {
                 }
             }
 
-            return binding.redirectBinding(build.toDocument()).request(destinationUrl);
+            return binding.redirectBinding(authnDoc).request(destinationUrl);
 
         } catch (Exception e) {
             logger.error("Error preparing Cl@ve SAML request", e);

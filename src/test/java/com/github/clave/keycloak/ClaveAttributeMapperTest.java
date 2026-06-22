@@ -12,4 +12,15 @@ public class ClaveAttributeMapperTest {
         assertEquals("Attribute Importer", mapper.getDisplayCategory());
         assertArrayEquals(new String[]{ClaveIdentityProviderFactory.PROVIDER_ID}, mapper.getCompatibleProviders());
     }
+
+    @Test
+    public void testCleanDni() {
+        ClaveAttributeMapper mapper = new ClaveAttributeMapper();
+
+        assertEquals("12345678A", mapper.cleanDni("ESP/ES/12345678A"));
+        assertEquals("12345678A", mapper.cleanDni("12345678A"));
+        assertEquals("XYZ123", mapper.cleanDni("ANY/PREFIX/XYZ123"));
+        assertNull(mapper.cleanDni(null));
+        assertEquals("", mapper.cleanDni(""));
+    }
 }

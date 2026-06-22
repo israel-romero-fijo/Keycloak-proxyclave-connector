@@ -1,75 +1,32 @@
-# Keycloak Cl@ve Connector
+# Cl@ve SAML Identity Provider for Keycloak
 
-Este proyecto proporciona un conector profesional (Identity Provider) para Keycloak que facilita la integración con la pasarela **Cl@ve 2.0 / EIDAS** de la Administración General del Estado de España.
+Professional-grade Keycloak Identity Provider connector for the Spanish Government's Cl@ve system (Cl@ve 2.0 / EIDAS) using SAML 2.0.
 
-## Características Profesionales
+## Features
 
-- Implementación basada en SAML 2.0.
-- Preparado para la integración como Service Provider (SP) en Keycloak.
-- Nombre del proveedor: `Cl@ve`.
-- ID del proveedor: `clave-saml`.
-- **Soporte EIDAS**: Inyección automática de la extensión `SPType` (Public/Private) requerida por el nodo eIDAS.
-- **Nivel de Aseguramiento (LoA)**: Configuración configurable del LoA solicitado (Low, Substantial, High).
-- **Mapeo de Atributos**: Incluye un `Clave Attribute Importer` para extraer información de la aserción SAML.
-- **Internacionalización**: Soporte para mensajes en Inglés y Español.
-- **Configuración Optimizada**: Valores por defecto ajustados para Cl@ve (firmas activas, RSA_SHA256, Persistent NameID).
+- **eIDAS 2.0 Support**: Fully compliant with eIDAS extensions (SPType and RequestedAttributes).
+- **Configurable LoA**: Support for Low, Substantial, and High Levels of Assurance.
+- **Intelligent DNI Extraction**: Automatically cleans eIDAS identifiers (e.g., removing `ESP/ES/`) to obtain a clean DNI/NIE.
+- **Provider Name Customization**: Set your official organization name to be displayed in the Cl@ve gateway.
+- **Flexible Attribute Mapping**: Request and map any standard eIDAS attribute.
+- **Professional Observability**: Detailed debug logging for easier troubleshooting.
 
-## Requisitos
+## Configuration
 
-- Java 17+
-- Maven 3.x
-- Keycloak 24.x o superior
+When adding the Cl@ve Identity Provider in Keycloak, you can configure the following professional settings:
 
-## Compilación
+- **SP Type**: `public` (default) or `private`.
+- **Level of Assurance (LoA)**: The minimum security level required.
+- **Requested Attributes**: A comma-separated list of eIDAS attribute URIs.
+- **Provider Name**: The name displayed to the user during the Cl@ve login process.
+- **Extract DNI**: Toggle to automatically clean the person identifier prefix.
 
-Para generar el artefacto profesional:
+## Installation
 
-```bash
-mvn clean package
-```
+1. Build the project: `mvn clean package`.
+2. Copy the resulting JAR from `target/keycloak-clave-connector.jar` to the Keycloak `providers/` directory.
+3. Restart Keycloak.
 
-1. Copia `target/keycloak-clave-connector-1.0.0-SNAPSHOT.jar` al directorio `providers/` de Keycloak.
-2. Ejecuta `kc.sh build` (opcional según el modo de despliegue).
-3. Inicia Keycloak.
+## License
 
-## Configuración Detallada
-
-### Parámetros del Proveedor de Identidad
-El archivo JAR se generará en `target/keycloak-clave-connector-1.0.0-SNAPSHOT.jar`.
-
-- **eIDAS SP Type**:
-  - `Public`: Para organismos de la Administración Pública.
-  - `Private`: Para entidades privadas autorizadas.
-- **eIDAS Level of Assurance**:
-  - `Substantial`: Valor por defecto, recomendado para la mayoría de trámites.
-  - `High`: Para trámites que requieran el máximo nivel de seguridad.
-
-### Mapeo de Atributos (Cl@ve Attributes)
-1. Copia el archivo JAR a la carpeta `providers/` de Keycloak.
-2. Ejecuta `kc.sh build` (si usas Quarkus) y reinicia el servicio.
-
-Cl@ve devuelve una serie de atributos en la respuesta SAML. Puedes mapearlos usando el **Cl@ve User Attribute Mapper** incluido:
-
-1. Crea un nuevo Identity Provider de tipo **Cl@ve**.
-2. Parámetros clave:
-   - **Service Provider Entity ID**: Tu identificador oficial registrado en Cl@ve.
-   - **Single Sign-On Service URL**: URL del nodo eIDAS / Cl@ve.
-   - **eIDAS SP Type**: Selecciona si tu organización es `public` o `private`.
-   - **eIDAS Level of Assurance**: Selecciona el nivel mínimo requerido (ej. `Sustancial`).
-
-### Mapeo de Atributos
-
-Para importar datos como el DNI, añade un "Mapper" de tipo **Cl@ve Attribute Importer** al proveedor configurado. Los atributos comunes enviados por Cl@ve incluyen:
-- `http://eidas.europa.eu/attributes/naturalperson/PersonIdentifier` (DNI/NIE)
-- `http://eidas.europa.eu/attributes/naturalperson/CurrentGivenName` (Nombre)
-- `http://eidas.europa.eu/attributes/naturalperson/CurrentFamilyName` (Apellidos)
-
-## Desarrollo y Calidad
-
-El proyecto sigue los estándares de desarrollo de Keycloak, utilizando:
-- **JBoss Logging** para el sistema de trazas.
-- **JUnit 5 y Mockito** para pruebas unitarias.
-- **SPI de Keycloak** para la extensibilidad.
-
----
-*Desarrollado para garantizar integraciones seguras y eficientes con la administración pública española.*
+Apache License 2.0
