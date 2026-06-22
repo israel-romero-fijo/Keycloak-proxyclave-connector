@@ -22,6 +22,9 @@ public class ClaveIdentityProviderFactory extends SAMLIdentityProviderFactory {
     public static final String NAME = "Cl@ve";
     public static final String CLAVE_SP_TYPE = "clave.sp.type";
     public static final String CLAVE_LOA = "clave.loa";
+    public static final String CLAVE_REQUESTED_ATTRIBUTES = "clave.requested.attributes";
+    public static final String CLAVE_PROVIDER_NAME = "clave.provider.name";
+    public static final String CLAVE_EXTRACT_DNI = "clave.extract.dni";
 
     public static final String LOA_LOW = "http://eidas.europa.eu/LoA/low";
     public static final String LOA_SUBSTANTIAL = "http://eidas.europa.eu/LoA/substantial";
@@ -34,7 +37,7 @@ public class ClaveIdentityProviderFactory extends SAMLIdentityProviderFactory {
 
     @Override
     public ClaveIdentityProvider create(KeycloakSession session, IdentityProviderModel model) {
-        return new ClaveIdentityProvider(session, new SAMLIdentityProviderConfig(model));
+        return new ClaveIdentityProvider(session, new ClaveSAMLIdentityProviderConfig(model));
     }
 
     @Override
@@ -76,6 +79,25 @@ public class ClaveIdentityProviderFactory extends SAMLIdentityProviderFactory {
                 .type(ProviderConfigProperty.LIST_TYPE)
                 .options(LOA_LOW, LOA_SUBSTANTIAL, LOA_HIGH)
                 .defaultValue(LOA_SUBSTANTIAL)
+                .add()
+                .property()
+                .name(CLAVE_REQUESTED_ATTRIBUTES)
+                .label("clave.requested.attributes")
+                .helpText("clave.requested.attributes.tooltip")
+                .type(ProviderConfigProperty.STRING_TYPE)
+                .add()
+                .property()
+                .name(CLAVE_PROVIDER_NAME)
+                .label("clave.provider.name")
+                .helpText("clave.provider.name.tooltip")
+                .type(ProviderConfigProperty.STRING_TYPE)
+                .add()
+                .property()
+                .name(CLAVE_EXTRACT_DNI)
+                .label("clave.extract.dni")
+                .helpText("clave.extract.dni.tooltip")
+                .type(ProviderConfigProperty.BOOLEAN_TYPE)
+                .defaultValue("true")
                 .add()
                 .build());
 
