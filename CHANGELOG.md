@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.2.0] - 2026-06-23
+
+### Added
+- **Intelligent DNI Extraction**: Automated cleaning of eIDAS-formatted document identifiers (removing 'ESP/ES/') in the `ClaveAttributeMapper`.
+- **eIDAS Requested Attributes**: Support for mandatory requested attributes in SAML AuthnRequests, fully configurable from the admin console.
+- **ProviderName Support**: Ability to display the official organization name in the Cl@ve gateway.
+- **Enhanced Debugging**: Added detailed SAML document logging and configuration tracing for easier troubleshooting.
+
+### Changed
+- **Java 21 Compatibility**: Updated test dependencies (JUnit 5.11.0, Mockito 5.11.0) to ensure full compatibility with modern environments.
+- **Professional Defaults**: Improved default configuration including POST binding for AuthnRequests and standard Spanish requested attributes.
+
 ## [1.1.0] - 2026-06-05
 
 ### Added
