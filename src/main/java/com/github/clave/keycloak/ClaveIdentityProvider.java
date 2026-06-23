@@ -15,19 +15,25 @@ import org.keycloak.crypto.KeyWrapper;
 import org.keycloak.crypto.KeyUse;
 import org.keycloak.crypto.Algorithm;
 import org.keycloak.saml.SignatureAlgorithm;
-import org.jboss.logging.Logger;
+import org.keycloak.saml.common.constants.JBossSAMLURIConstants;
+import org.keycloak.saml.common.util.DocumentUtil;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
 
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.cert.X509Certificate;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Identity Provider implementation for Cl@ve (Spanish Government SAML Gateway).
  * <p>
  * This provider extends the standard SAML Identity Provider to include eIDAS specific extensions
- * like SPType and RequestedAuthnContext for Level of Assurance (LoA).
+ * like SPType and RequestedAttributes, and support for ProviderName.
  */
 public class ClaveIdentityProvider extends SAMLIdentityProvider {
 
@@ -45,6 +51,11 @@ public class ClaveIdentityProvider extends SAMLIdentityProvider {
             String issuerURL = getEntityId(uriInfo, realm);
             String destinationUrl = getConfig().getSingleSignOnServiceUrl();
 
+            if (logger.isDebugEnabled()) {
+                logger.debugf("Preparing Cl@ve SAML AuthnRequest. Issuer: %s, Destination: %s, Locale: %s",
+                    issuerURL, destinationUrl, session.getContext().resolveLocale(null).toLanguageTag());
+            }
+
             SAML2AuthnRequestBuilder build = new SAML2AuthnRequestBuilder()
                 .destination(destinationUrl)
                 .issuer(issuerURL)
@@ -52,9 +63,15 @@ public class ClaveIdentityProvider extends SAMLIdentityProvider {
                 .isPassive(false)
                 .nameIdPolicy(SAML2NameIDPolicyBuilder.format(getConfig().getNameIDPolicyFormat()));
 
-            // Add SPType extension
+            // Add SPType and RequestedAttributes extensions
             String spType = getConfig().getConfig().getOrDefault(ClaveIdentityProviderFactory.CLAVE_SP_TYPE, "public");
-            build.addExtension(new EidasNodeGenerator(spType));
+            String reqAttrsStr = getConfig().getConfig().get(ClaveIdentityProviderFactory.CLAVE_REQUESTED_ATTRIBUTES);
+            List<String> requestedAttributes = Arrays.stream(reqAttrsStr != null ? reqAttrsStr.split(",") : new String[0])
+                    .map(String::trim)
+                    .filter(s -> !s.isEmpty())
+                    .collect(Collectors.toList());
+
+            build.addExtension(new EidasNodeGenerator(spType, requestedAttributes));
 
             // Add RequestedAuthnContext (LoA)
             String loa = getConfig().getConfig().get(ClaveIdentityProviderFactory.CLAVE_LOA);
@@ -65,6 +82,19 @@ public class ClaveIdentityProvider extends SAMLIdentityProvider {
             build.requestedAuthnContext(new SAML2RequestedAuthnContextBuilder()
                 .setComparison(AuthnContextComparisonType.MINIMUM)
                 .addAuthnContextClassRef(loa));
+
+            Document authnDoc = build.toDocument();
+
+            // Support for ProviderName attribute
+            String providerName = getConfig().getConfig().get(ClaveIdentityProviderFactory.CLAVE_PROVIDER_NAME);
+            if (providerName != null && !providerName.isEmpty()) {
+                Element authnRequestElement = authnDoc.getDocumentElement();
+                authnRequestElement.setAttribute("ProviderName", providerName);
+            }
+
+            if (logger.isDebugEnabled()) {
+                logger.debugf("Generated Cl@ve AuthnRequest:\n%s", DocumentUtil.asString(authnDoc));
+            }
 
             // Create Binding Builder
             JaxrsSAML2BindingBuilder binding = new JaxrsSAML2BindingBuilder(session)
@@ -88,7 +118,11 @@ public class ClaveIdentityProvider extends SAMLIdentityProvider {
                 }
             }
 
-            return binding.redirectBinding(build.toDocument()).request(destinationUrl);
+            if (getConfig().isPostBindingAuthnRequest()) {
+                return binding.postBinding(authnDoc).request(destinationUrl);
+            } else {
+                return binding.redirectBinding(authnDoc).request(destinationUrl);
+            }
 
         } catch (Exception e) {
             logger.error("Error preparing Cl@ve SAML request", e);
