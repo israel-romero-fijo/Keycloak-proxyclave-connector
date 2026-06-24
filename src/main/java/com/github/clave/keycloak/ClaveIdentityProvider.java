@@ -15,13 +15,17 @@ import org.keycloak.crypto.KeyWrapper;
 import org.keycloak.crypto.KeyUse;
 import org.keycloak.crypto.Algorithm;
 import org.keycloak.saml.SignatureAlgorithm;
-import org.jboss.logging.Logger;
+import org.w3c.dom.Document;
 
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.cert.X509Certificate;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Identity Provider implementation for Cl@ve (Spanish Government SAML Gateway).
@@ -45,6 +49,11 @@ public class ClaveIdentityProvider extends SAMLIdentityProvider {
             String issuerURL = getEntityId(uriInfo, realm);
             String destinationUrl = getConfig().getSingleSignOnServiceUrl();
 
+            if (logger.isDebugEnabled()) {
+                logger.debugf("Preparing Cl@ve SAML AuthnRequest. Issuer: %s, Destination: %s, Realm: %s",
+                    issuerURL, destinationUrl, realm.getName());
+            }
+
             SAML2AuthnRequestBuilder build = new SAML2AuthnRequestBuilder()
                 .destination(destinationUrl)
                 .issuer(issuerURL)
@@ -52,9 +61,19 @@ public class ClaveIdentityProvider extends SAMLIdentityProvider {
                 .isPassive(false)
                 .nameIdPolicy(SAML2NameIDPolicyBuilder.format(getConfig().getNameIDPolicyFormat()));
 
-            // Add SPType extension
+            // Parse requested attributes from configuration
+            List<String> requestedAttributes = new ArrayList<>();
+            String attrConfig = getConfig().getConfig().get(ClaveIdentityProviderFactory.CLAVE_REQUESTED_ATTRIBUTES);
+            if (attrConfig != null && !attrConfig.isEmpty()) {
+                requestedAttributes = Arrays.stream(attrConfig.split(","))
+                        .map(String::trim)
+                        .filter(s -> !s.isEmpty())
+                        .collect(Collectors.toList());
+            }
+
+            // Add extensions (SPType and RequestedAttributes)
             String spType = getConfig().getConfig().getOrDefault(ClaveIdentityProviderFactory.CLAVE_SP_TYPE, "public");
-            build.addExtension(new EidasNodeGenerator(spType));
+            build.addExtension(new EidasNodeGenerator(spType, requestedAttributes));
 
             // Add RequestedAuthnContext (LoA)
             String loa = getConfig().getConfig().get(ClaveIdentityProviderFactory.CLAVE_LOA);
@@ -65,6 +84,14 @@ public class ClaveIdentityProvider extends SAMLIdentityProvider {
             build.requestedAuthnContext(new SAML2RequestedAuthnContextBuilder()
                 .setComparison(AuthnContextComparisonType.MINIMUM)
                 .addAuthnContextClassRef(loa));
+
+            Document authnDoc = build.toDocument();
+
+            // Support for ProviderName attribute (Cl@ve 2.0 recommends this)
+            String providerName = getConfig().getConfig().get(ClaveIdentityProviderFactory.CLAVE_PROVIDER_NAME);
+            if (providerName != null && !providerName.isEmpty()) {
+                authnDoc.getDocumentElement().setAttribute("ProviderName", providerName);
+            }
 
             // Create Binding Builder
             JaxrsSAML2BindingBuilder binding = new JaxrsSAML2BindingBuilder(session)
@@ -88,7 +115,11 @@ public class ClaveIdentityProvider extends SAMLIdentityProvider {
                 }
             }
 
-            return binding.redirectBinding(build.toDocument()).request(destinationUrl);
+            if (getConfig().isPostBindingAuthnRequest()) {
+                return binding.postBinding(authnDoc).request(destinationUrl);
+            } else {
+                return binding.redirectBinding(authnDoc).request(destinationUrl);
+            }
 
         } catch (Exception e) {
             logger.error("Error preparing Cl@ve SAML request", e);
