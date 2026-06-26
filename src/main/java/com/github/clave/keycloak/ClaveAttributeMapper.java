@@ -90,7 +90,7 @@ public class ClaveAttributeMapper extends UserAttributeMapper {
 
     private void cleanContextAttributes(IdentityProviderMapperModel mapperModel, BrokeredIdentityContext context) {
         String attributeName = mapperModel.getConfig().get(UserAttributeMapper.ATTRIBUTE_NAME);
-        if (attributeName == null || attributeName.isEmpty()) {
+        if (attributeName == null || attributeName.trim().isEmpty()) {
             return;
         }
 
@@ -129,11 +129,12 @@ public class ClaveAttributeMapper extends UserAttributeMapper {
      */
     String cleanDni(String value) {
         if (value == null) return null;
-        if (value.startsWith("ESP/ES/")) {
-            return value.substring(7);
-        } else if (value.startsWith("ES/ES/")) {
-            return value.substring(6);
+        String trimmed = value.trim();
+        if (trimmed.startsWith("ESP/ES/")) {
+            return trimmed.substring(7);
+        } else if (trimmed.startsWith("ES/ES/")) {
+            return trimmed.substring(6);
         }
-        return value;
+        return trimmed;
     }
 }

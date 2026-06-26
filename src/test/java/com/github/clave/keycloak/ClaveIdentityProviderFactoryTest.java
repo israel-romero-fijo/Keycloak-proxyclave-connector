@@ -2,7 +2,6 @@ package com.github.clave.keycloak;
 
 import org.junit.jupiter.api.Test;
 import org.keycloak.broker.saml.SAMLIdentityProviderConfig;
-import org.keycloak.models.IdentityProviderModel;
 import org.keycloak.provider.ProviderConfigProperty;
 
 import java.util.List;
@@ -41,10 +40,10 @@ public class ClaveIdentityProviderFactoryTest {
         boolean foundLoa = false;
 
         for (ProviderConfigProperty property : properties) {
-            if (ClaveIdentityProviderFactory.CLAVE_SP_TYPE.equals(property.getName())) {
+            if (ClaveIdentityProviderConfig.CLAVE_SP_TYPE.equals(property.getName())) {
                 foundSpType = true;
                 assertEquals("clave.sp.type", property.getLabel());
-            } else if (ClaveIdentityProviderFactory.CLAVE_LOA.equals(property.getName())) {
+            } else if (ClaveIdentityProviderConfig.CLAVE_LOA.equals(property.getName())) {
                 foundLoa = true;
                 assertEquals("clave.loa", property.getLabel());
             }

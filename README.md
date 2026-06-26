@@ -6,12 +6,12 @@ Este proyecto proporciona un conector profesional (Identity Provider) para Keycl
 
 - **Implementación SAML 2.0 Estándar**: Basado en el protocolo SAML 2.0, compatible con los requisitos técnicos de Cl@ve 2.0.
 - **Soporte eIDAS Completo**: Inyección automática de las extensiones `SPType` y `RequestedAttributes` en las solicitudes de autenticación.
-- **Extracción Inteligente de DNI**: Mapeador de atributos que limpia automáticamente los prefijos eIDAS (`ESP/ES/`, `ES/ES/`) para obtener un DNI/NIE limpio.
+- **Extracción Inteligente de DNI**: Mapeador de atributos que limpia automáticamente los prefijos eIDAS (`ESP/ES/`, `ES/ES/`) para obtener un DNI/NIE limpio, con soporte para atributos multi-valor.
 - **Control de Binding**: Soporta tanto bindings **POST** como **Redirect** para las solicitudes de autenticación.
 - **Personalización de Interfaz**: Soporte para el atributo `ProviderName`, permitiendo mostrar el nombre de su organización en la pasarela de Cl@ve.
 - **Nivel de Aseguramiento (LoA)**: Configuración sencilla del LoA solicitado (Low, Substantial, High).
 - **Internacionalización**: Soporte completo para Inglés y Español en la consola de administración.
-- **Calidad de Código**: Registros de depuración (debug) detallados y suite de pruebas unitarias robusta.
+- **Calidad de Código**: Configuración tipada, registros de depuración detallados y una suite de pruebas unitarias con alta cobertura.
 
 ## Requisitos
 
@@ -55,14 +55,11 @@ Para importar datos como el DNI, añade un "Mapper" de tipo **Cl@ve Attribute Im
 2. Crea un nuevo mapper y selecciona **Cl@ve Attribute Importer**.
 3. **Intelligent DNI Extraction**: Si está activado, transformará valores como `ESP/ES/12345678Z` en `12345678Z` automáticamente.
 
-## Atributos Comunes eIDAS
+## Mejores Prácticas y Seguridad
 
-| Atributo | URI |
-| :--- | :--- |
-| **Identificador (DNI/NIE)** | `http://eidas.europa.eu/attributes/naturalperson/PersonIdentifier` |
-| **Nombre** | `http://eidas.europa.eu/attributes/naturalperson/CurrentGivenName` |
-| **Apellidos** | `http://eidas.europa.eu/attributes/naturalperson/CurrentFamilyName` |
-| **Fecha de Nacimiento** | `http://eidas.europa.eu/attributes/naturalperson/DateOfBirth` |
+- **Certificados**: Asegúrate de que el certificado de firma de tu Realm esté configurado correctamente (RS256).
+- **Binding**: Se recomienda encarecidamente el uso de **HTTP POST Binding** para las solicitudes dirigidas a Cl@ve 2.0.
+- **Logs**: En entornos de desarrollo, puedes activar el nivel `DEBUG` para el paquete `com.github.clave.keycloak` para inspeccionar las solicitudes SAML generadas.
 
 ---
 *Desarrollado para garantizar integraciones seguras, eficientes y de alta calidad con la administración pública española.*
