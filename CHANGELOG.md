@@ -17,6 +17,12 @@ All notable changes to this project are documented in this file.
 - **Updated Dependencies**: Upgraded JUnit and Mockito to version 5.11.0 for better compatibility with Java 21+ environments.
 - **SPI Refinement**: Updated `ClaveIdentityProviderFactory` with professional defaults and expanded configuration metadata.
 
+### Professional Improvements (v1.2.0 Refinement)
+- **Configuration Refactoring**: Introduced `ClaveIdentityProviderConfig` for type-safe and centralized configuration management.
+- **Enhanced Robustness**: Added defensive checks for Single Sign-On URL, signing keys, and SAML document generation.
+- **DNI Cleaning Optimization**: Refined extraction logic to handle whitespace and multi-valued attributes more effectively.
+- **Expanded Test Suite**: Reached high coverage with new tests for configuration parsing and complex attribute mapping scenarios.
+
 ## [1.1.0] - 2026-06-05
 
 ### Added
