@@ -37,8 +37,13 @@ public class ClaveIdentityProvider extends SAMLIdentityProvider {
 
     private static final Logger logger = Logger.getLogger(ClaveIdentityProvider.class);
 
-    public ClaveIdentityProvider(KeycloakSession session, SAMLIdentityProviderConfig config) {
+    public ClaveIdentityProvider(KeycloakSession session, ClaveIdentityProviderConfig config) {
         super(session, config, org.keycloak.saml.validators.DestinationValidator.forProtocolMap(null));
+    }
+
+    @Override
+    public ClaveIdentityProviderConfig getConfig() {
+        return (ClaveIdentityProviderConfig) super.getConfig();
     }
 
     @Override
@@ -49,6 +54,11 @@ public class ClaveIdentityProvider extends SAMLIdentityProvider {
             String issuerURL = getEntityId(uriInfo, realm);
             String destinationUrl = getConfig().getSingleSignOnServiceUrl();
 
+            if (destinationUrl == null || destinationUrl.isEmpty()) {
+                logger.error("SingleSignOnServiceUrl is not configured for Cl@ve provider");
+                throw new RuntimeException("Cl@ve Identity Provider configuration is incomplete: SingleSignOnServiceUrl is missing.");
+            }
+
             SAML2AuthnRequestBuilder build = new SAML2AuthnRequestBuilder()
                 .destination(destinationUrl)
                 .issuer(issuerURL)
@@ -57,12 +67,8 @@ public class ClaveIdentityProvider extends SAMLIdentityProvider {
                 .nameIdPolicy(SAML2NameIDPolicyBuilder.format(getConfig().getNameIDPolicyFormat()));
 
             // Add eIDAS extensions
-            String spType = getConfig().getConfig().getOrDefault(ClaveIdentityProviderFactory.CLAVE_SP_TYPE, "public");
-            String requestedAttributesStr = getConfig().getConfig().get(ClaveIdentityProviderFactory.CLAVE_REQUESTED_ATTRIBUTES);
-            List<String> requestedAttributes = Arrays.stream(requestedAttributesStr != null ? requestedAttributesStr.split(",") : new String[0])
-                    .map(String::trim)
-                    .filter(s -> !s.isEmpty())
-                    .collect(Collectors.toList());
+            String spType = getConfig().getSpType();
+            List<String> requestedAttributes = getConfig().getRequestedAttributesList();
 
             build.addExtension(new EidasNodeGenerator(spType, requestedAttributes));
 
@@ -72,10 +78,7 @@ public class ClaveIdentityProvider extends SAMLIdentityProvider {
             }
 
             // Add RequestedAuthnContext (LoA)
-            String loa = getConfig().getConfig().get(ClaveIdentityProviderFactory.CLAVE_LOA);
-            if (loa == null || loa.isEmpty()) {
-                loa = ClaveIdentityProviderFactory.LOA_SUBSTANTIAL;
-            }
+            String loa = getConfig().getLoa();
 
             build.requestedAuthnContext(new SAML2RequestedAuthnContextBuilder()
                 .setComparison(AuthnContextComparisonType.MINIMUM)
@@ -88,8 +91,12 @@ public class ClaveIdentityProvider extends SAMLIdentityProvider {
             if (getConfig().isWantAuthnRequestsSigned()) {
                 KeyWrapper key = session.keys().getActiveKey(realm, KeyUse.SIG, Algorithm.RS256);
 
-                if (key != null) {
-                     SignatureAlgorithm sa;
+                if (key == null) {
+                    logger.errorf("No active signing key found for realm %s to sign Cl@ve AuthnRequest", realm.getName());
+                    throw new RuntimeException("Cannot sign Cl@ve AuthnRequest: No active signing key found.");
+                }
+
+                SignatureAlgorithm sa;
                      try {
                          sa = SignatureAlgorithm.valueOf(getConfig().getSignatureAlgorithm());
                      } catch (IllegalArgumentException | NullPointerException e) {
@@ -100,11 +107,10 @@ public class ClaveIdentityProvider extends SAMLIdentityProvider {
                      binding.signWith(key.getKid(), (PrivateKey) key.getPrivateKey(), (PublicKey) key.getPublicKey(), (X509Certificate) key.getCertificate())
                             .signatureAlgorithm(sa)
                             .signDocument();
-                }
             }
 
             Document authnDoc = build.toDocument();
-            String providerName = getConfig().getConfig().get(ClaveIdentityProviderFactory.CLAVE_PROVIDER_NAME);
+            String providerName = getConfig().getProviderName();
             if (providerName != null && !providerName.isEmpty()) {
                 authnDoc.getDocumentElement().setAttribute("ProviderName", providerName);
             }

@@ -43,5 +43,15 @@ public class EidasNodeGeneratorTest {
         assertTrue(xml.contains("Name=\"attr1\""));
         assertTrue(xml.contains("Name=\"attr2\""));
         assertTrue(xml.contains("isRequired=\"true\""));
+
+        // Verify namespace is declared twice (once for SPType, once for RequestedAttributes)
+        // because they are siblings and we need to ensure each has the namespace in scope
+        int count = 0;
+        int lastIndex = 0;
+        while ((lastIndex = xml.indexOf("xmlns:eidas=\"http://eidas.europa.eu/saml-extensions\"", lastIndex)) != -1) {
+            count++;
+            lastIndex += 1;
+        }
+        assertTrue(count >= 2, "Namespace eidas should be declared on both SPType and RequestedAttributes");
     }
 }
