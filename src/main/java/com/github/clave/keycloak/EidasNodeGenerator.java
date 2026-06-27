@@ -18,11 +18,23 @@ public class EidasNodeGenerator implements SamlProtocolExtensionsAwareBuilder.No
 
     private static final String EIDAS_NS = "http://eidas.europa.eu/saml-extensions";
 
+    /**
+     * Constructs the generator with the specified eIDAS parameters.
+     *
+     * @param spType The Service Provider type (e.g., "public", "private").
+     * @param requestedAttributes List of attribute URIs to request.
+     */
     public EidasNodeGenerator(String spType, List<String> requestedAttributes) {
         this.spType = spType;
         this.requestedAttributes = requestedAttributes;
     }
 
+    /**
+     * Writes the eIDAS extensions to the SAML request.
+     *
+     * @param writer XMLStreamWriter to write the extensions.
+     * @throws ProcessingException If an error occurs during XML generation.
+     */
     @Override
     public void write(XMLStreamWriter writer) throws ProcessingException {
         try {

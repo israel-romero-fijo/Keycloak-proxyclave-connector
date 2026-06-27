@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.3.0] - 2026-06-27
+
+### Added
+- **Type-safe Configuration**: Introduced `ClaveIdentityProviderConfig` for structured access to provider settings.
+- **Robust Identifier Cleaning**: Enhanced `ClaveAttributeMapper` to handle whitespace and case-insensitivity in eIDAS prefixes.
+- **Defensive Programming**: Added validation for mandatory configurations like SSO URL and active signing keys.
+- **Refined XML Generation**: Improved `EidasNodeGenerator` for better XML namespace handling.
+- **Expanded Test Suite**: Added configuration unit tests and increased coverage for edge cases.
+
 ## [1.2.0] - 2026-06-25
 
 ### Added
