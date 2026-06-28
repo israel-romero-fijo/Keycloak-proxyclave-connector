@@ -8,8 +8,11 @@ import javax.xml.stream.XMLStreamWriter;
 import java.util.List;
 
 /**
- * Generates eIDAS SAML extensions for AuthnRequests.
- * Supports SPType and RequestedAttributes.
+ * Generates eIDAS SAML extensions for SAML AuthnRequests.
+ * <p>
+ * This generator injects the {@code eidas:SPType} and {@code eidas:RequestedAttributes}
+ * extensions into the {@code samlp:Extensions} block of the SAML request, following the
+ * eIDAS technical specifications.
  */
 public class EidasNodeGenerator implements SamlProtocolExtensionsAwareBuilder.NodeGenerator {
 
@@ -18,11 +21,23 @@ public class EidasNodeGenerator implements SamlProtocolExtensionsAwareBuilder.No
 
     private static final String EIDAS_NS = "http://eidas.europa.eu/saml-extensions";
 
+    /**
+     * Creates a new eIDAS extension generator.
+     *
+     * @param spType the Service Provider Type (e.g., "public" or "private").
+     * @param requestedAttributes the list of attribute URIs to request from the eIDAS node.
+     */
     public EidasNodeGenerator(String spType, List<String> requestedAttributes) {
         this.spType = spType;
         this.requestedAttributes = requestedAttributes;
     }
 
+    /**
+     * Writes the eIDAS extensions to the XML stream.
+     *
+     * @param writer the XML stream writer.
+     * @throws ProcessingException if an error occurs during XML generation.
+     */
     @Override
     public void write(XMLStreamWriter writer) throws ProcessingException {
         try {

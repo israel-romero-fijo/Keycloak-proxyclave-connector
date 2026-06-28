@@ -13,8 +13,8 @@ import java.util.List;
 /**
  * Factory for the Cl@ve SAML Identity Provider.
  * <p>
- * This factory provides default configuration suitable for Cl@ve and eIDAS,
- * including SPType and LoA settings.
+ * This factory is responsible for creating instances of {@link ClaveIdentityProvider}
+ * and providing the metadata for its configuration in the Keycloak admin console.
  */
 public class ClaveIdentityProviderFactory extends SAMLIdentityProviderFactory {
 
@@ -41,14 +41,26 @@ public class ClaveIdentityProviderFactory extends SAMLIdentityProviderFactory {
         return NAME;
     }
 
+    /**
+     * Creates a new instance of the Cl@ve Identity Provider.
+     *
+     * @param session the Keycloak session.
+     * @param model the persistence model for the identity provider.
+     * @return a new ClaveIdentityProvider instance.
+     */
     @Override
     public ClaveIdentityProvider create(KeycloakSession session, IdentityProviderModel model) {
-        return new ClaveIdentityProvider(session, new SAMLIdentityProviderConfig(model));
+        return new ClaveIdentityProvider(session, new ClaveIdentityProviderConfig(model));
     }
 
+    /**
+     * Creates a new configuration instance with professional defaults for Cl@ve 2.0.
+     *
+     * @return the default Cl@ve configuration.
+     */
     @Override
-    public SAMLIdentityProviderConfig createConfig() {
-        SAMLIdentityProviderConfig config = new SAMLIdentityProviderConfig();
+    public ClaveIdentityProviderConfig createConfig() {
+        ClaveIdentityProviderConfig config = new ClaveIdentityProviderConfig();
         // Set professional defaults for Cl@ve
         config.setSignSpMetadata(true);
         config.setWantAuthnRequestsSigned(true);
