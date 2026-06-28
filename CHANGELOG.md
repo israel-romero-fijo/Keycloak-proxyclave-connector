@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.3.0] - 2026-06-28
+
+### Added
+- **Type-safe Configuration**: Introduced `ClaveIdentityProviderConfig` for structured access to Cl@ve settings.
+- **Enhanced Validation**: Strategic checks for SSO URLs and signing keys before processing requests.
+- **Improved DNI Extraction**: Robust cleaning logic in `ClaveAttributeMapper` supporting multiple prefixes, whitespace, and case-insensitivity.
+- **Comprehensive JavaDocs**: Documentation added to all public SPI components for better maintainability.
+- **Expanded Test Suite**: New unit tests for configuration parsing and improved mapper edge cases.
+
+### Changed
+- **Code Standards**: General cleanup and alignment with Keycloak's professional development standards.
+- **Version Bump**: Incremented project version to 1.3.0-SNAPSHOT.
+
 ## [1.2.0] - 2026-06-25
 
 ### Added

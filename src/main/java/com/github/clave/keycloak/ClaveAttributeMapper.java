@@ -15,8 +15,10 @@ import java.util.stream.Collectors;
 
 /**
  * Custom attribute mapper for Cl@ve.
- * Extends the default SAML UserAttributeMapper to provide specific support for Cl@ve/eIDAS attributes,
- * including intelligent DNI extraction from eIDAS formatted identifiers.
+ * <p>
+ * This mapper extends the default {@link UserAttributeMapper} to provide specialized
+ * support for eIDAS attributes, specifically including an "Intelligent DNI Extraction"
+ * feature that cleans eIDAS-specific prefixes from identity identifiers.
  */
 public class ClaveAttributeMapper extends UserAttributeMapper {
 
@@ -53,6 +55,11 @@ public class ClaveAttributeMapper extends UserAttributeMapper {
         return "Import attributes from Cl@ve SAML assertions into user attributes or properties, with optional DNI cleaning.";
     }
 
+    /**
+     * Returns the configuration properties for the mapper, adding the DNI extraction toggle.
+     *
+     * @return the list of configuration properties.
+     */
     @Override
     public List<ProviderConfigProperty> getConfigProperties() {
         List<ProviderConfigProperty> configProperties = new ArrayList<>(super.getConfigProperties());
@@ -99,15 +106,18 @@ public class ClaveAttributeMapper extends UserAttributeMapper {
             context.getContextData().put(attributeName, cleanValue(value));
         }
 
-        // Also check in SAML_ASSERTION_ATTRIBUTES if present
-        Map<String, List<String>> samlAttributes = (Map<String, List<String>>) context.getContextData().get("SAML_ASSERTION_ATTRIBUTES");
-        if (samlAttributes != null && samlAttributes.containsKey(attributeName)) {
-            List<String> values = samlAttributes.get(attributeName);
-            if (values != null) {
-                List<String> cleanedValues = values.stream()
-                        .map(this::cleanDni)
-                        .collect(Collectors.toList());
-                samlAttributes.put(attributeName, cleanedValues);
+        // Keycloak SAML provider stores attributes in SAML_ASSERTION_ATTRIBUTES map
+        Object samlAttributesObj = context.getContextData().get("SAML_ASSERTION_ATTRIBUTES");
+        if (samlAttributesObj instanceof Map) {
+            Map<String, List<String>> samlAttributes = (Map<String, List<String>>) samlAttributesObj;
+            if (samlAttributes.containsKey(attributeName)) {
+                List<String> values = samlAttributes.get(attributeName);
+                if (values != null) {
+                    List<String> cleanedValues = values.stream()
+                            .map(this::cleanDni)
+                            .collect(Collectors.toList());
+                    samlAttributes.put(attributeName, cleanedValues);
+                }
             }
         }
     }
@@ -126,14 +136,20 @@ public class ClaveAttributeMapper extends UserAttributeMapper {
     /**
      * Cleans eIDAS DNI prefixes.
      * eIDAS format is often ESP/ES/12345678Z or ES/ES/12345678Z.
+     * Logic is robust against null values, whitespace, case-insensitivity and multiple prefixes.
      */
     String cleanDni(String value) {
         if (value == null) return null;
-        if (value.startsWith("ESP/ES/")) {
-            return value.substring(7);
-        } else if (value.startsWith("ES/ES/")) {
-            return value.substring(6);
+        String cleaned = value.trim();
+        if (cleaned.isEmpty()) return cleaned;
+
+        // Common eIDAS prefixes (case-insensitive)
+        String[] prefixes = {"ESP/ES/", "ES/ES/", "ESP/", "ES/"};
+        for (String prefix : prefixes) {
+            if (cleaned.toUpperCase().startsWith(prefix)) {
+                return cleaned.substring(prefix.length()).trim();
+            }
         }
-        return value;
+        return cleaned;
     }
 }
