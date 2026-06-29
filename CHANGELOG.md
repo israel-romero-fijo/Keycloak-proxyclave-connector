@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.3.0] - 2026-06-29
+
+### Added
+- **Type-safe Configuration**: Introduced `ClaveIdentityProviderConfig` for robust and clean access to Cl@ve-specific properties.
+- **Enhanced DNI Extraction**: Improved `cleanDni` logic to handle multi-valued attributes, whitespace trimming, and case-insensitive prefix matching.
+- **Defensive Security Checks**: Added validation for Single Sign-On service URLs and active signing keys to prevent runtime errors.
+- **Strategic Debug Logging**: Added detailed JBoss logging throughout the authentication flow for better production support.
+- **Professional Documentation**: Added comprehensive JavaDocs to all SPI components and updated project metadata.
+
+### Changed
+- **XML Generation Improvements**: Refined `EidasNodeGenerator` to ensure robust namespace handling for all eIDAS extensions.
+- **Dependency Version**: Bumped project version to 1.3.0-SNAPSHOT.
+
 ## [1.2.0] - 2026-06-25
 
 ### Added
