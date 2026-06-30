@@ -18,10 +18,23 @@ public class ClaveAttributeMapperTest {
     public void testCleanDni() {
         ClaveAttributeMapper mapper = new ClaveAttributeMapper();
 
+        // Standard cases
         assertEquals("12345678Z", mapper.cleanDni("ESP/ES/12345678Z"));
         assertEquals("12345678Z", mapper.cleanDni("ES/ES/12345678Z"));
         assertEquals("12345678Z", mapper.cleanDni("12345678Z"));
+
+        // Case sensitivity
+        assertEquals("12345678Z", mapper.cleanDni("esp/es/12345678z"));
+        assertEquals("12345678Z", mapper.cleanDni("es/es/12345678z"));
+
+        // Whitespace
+        assertEquals("12345678Z", mapper.cleanDni("  ESP/ES/12345678Z  "));
+        assertEquals("12345678Z", mapper.cleanDni("\tES/ES/12345678Z\n"));
+
+        // Edge cases
         assertNull(mapper.cleanDni(null));
         assertEquals("", mapper.cleanDni(""));
+        assertEquals("SHORT", mapper.cleanDni("short"));
+        assertEquals("123", mapper.cleanDni("123"));
     }
 }

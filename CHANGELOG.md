@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.3.0] - 2026-06-30
+
+### Added
+- **Type-Safe Configuration**: Introduced `ClaveIdentityProviderConfig` to manage Cl@ve-specific settings professionally.
+- **Enhanced DNI Cleaning**: `ClaveAttributeMapper` now handles whitespace and ensures uppercase normalization for identifiers.
+- **Defensive Security Checks**: Added validation for critical parameters like SSO URLs and active signing keys.
+- **Trace Logging**: Added granular trace logging for SAML binding selection.
+- **JavaDoc Documentation**: Comprehensive JavaDocs added to all major components for better maintainability.
+
+### Changed
+- **Architectural Refinement**: Decoupled provider logic from raw configuration maps.
+- **Robustness Overhaul**: Improved `EidasNodeGenerator` to handle malformed attribute lists gracefully.
+- **Extended Test Suite**: Added more edge cases to `ClaveAttributeMapperTest`.
+
 ## [1.2.0] - 2026-06-25
 
 ### Added
