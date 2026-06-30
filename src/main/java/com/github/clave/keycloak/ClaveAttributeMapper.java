@@ -15,8 +15,12 @@ import java.util.stream.Collectors;
 
 /**
  * Custom attribute mapper for Cl@ve.
+ * <p>
  * Extends the default SAML UserAttributeMapper to provide specific support for Cl@ve/eIDAS attributes,
  * including intelligent DNI extraction from eIDAS formatted identifiers.
+ *
+ * @author Jules
+ * @since 1.1.0
  */
 public class ClaveAttributeMapper extends UserAttributeMapper {
 
@@ -124,16 +128,22 @@ public class ClaveAttributeMapper extends UserAttributeMapper {
     }
 
     /**
-     * Cleans eIDAS DNI prefixes.
-     * eIDAS format is often ESP/ES/12345678Z or ES/ES/12345678Z.
+     * Cleans eIDAS DNI prefixes and normalizes the output.
+     * <p>
+     * eIDAS format is often {@code ESP/ES/12345678Z} or {@code ES/ES/12345678Z}.
+     * This method removes these prefixes, trims whitespace, and converts to uppercase.
+     *
+     * @param value the raw identifier value
+     * @return the cleaned identifier, or the original value if no prefix is found
      */
     String cleanDni(String value) {
         if (value == null) return null;
-        if (value.startsWith("ESP/ES/")) {
-            return value.substring(7);
-        } else if (value.startsWith("ES/ES/")) {
-            return value.substring(6);
+        String cleaned = value.trim();
+        if (cleaned.toUpperCase().startsWith("ESP/ES/")) {
+            cleaned = cleaned.substring(7);
+        } else if (cleaned.toUpperCase().startsWith("ES/ES/")) {
+            cleaned = cleaned.substring(6);
         }
-        return value;
+        return cleaned.toUpperCase();
     }
 }
