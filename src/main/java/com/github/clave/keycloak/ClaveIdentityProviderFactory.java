@@ -1,7 +1,6 @@
 package com.github.clave.keycloak;
 
 import org.keycloak.broker.saml.SAMLIdentityProviderFactory;
-import org.keycloak.broker.saml.SAMLIdentityProviderConfig;
 import org.keycloak.models.IdentityProviderModel;
 import org.keycloak.models.KeycloakSession;
 import org.keycloak.provider.ProviderConfigProperty;
@@ -43,12 +42,12 @@ public class ClaveIdentityProviderFactory extends SAMLIdentityProviderFactory {
 
     @Override
     public ClaveIdentityProvider create(KeycloakSession session, IdentityProviderModel model) {
-        return new ClaveIdentityProvider(session, new SAMLIdentityProviderConfig(model));
+        return new ClaveIdentityProvider(session, new ClaveIdentityProviderConfig(model));
     }
 
     @Override
-    public SAMLIdentityProviderConfig createConfig() {
-        SAMLIdentityProviderConfig config = new SAMLIdentityProviderConfig();
+    public ClaveIdentityProviderConfig createConfig() {
+        ClaveIdentityProviderConfig config = new ClaveIdentityProviderConfig();
         // Set professional defaults for Cl@ve
         config.setSignSpMetadata(true);
         config.setWantAuthnRequestsSigned(true);

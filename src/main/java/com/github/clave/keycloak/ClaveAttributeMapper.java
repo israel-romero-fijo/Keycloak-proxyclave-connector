@@ -124,16 +124,20 @@ public class ClaveAttributeMapper extends UserAttributeMapper {
     }
 
     /**
-     * Cleans eIDAS DNI prefixes.
+     * Cleans eIDAS DNI prefixes and normalizes the identifier.
      * eIDAS format is often ESP/ES/12345678Z or ES/ES/12345678Z.
      */
     String cleanDni(String value) {
         if (value == null) return null;
-        if (value.startsWith("ESP/ES/")) {
-            return value.substring(7);
-        } else if (value.startsWith("ES/ES/")) {
-            return value.substring(6);
+
+        String cleanValue = value.trim();
+
+        if (cleanValue.toUpperCase().startsWith("ESP/ES/")) {
+            cleanValue = cleanValue.substring(7);
+        } else if (cleanValue.toUpperCase().startsWith("ES/ES/")) {
+            cleanValue = cleanValue.substring(6);
         }
-        return value;
+
+        return cleanValue.trim().toUpperCase();
     }
 }
