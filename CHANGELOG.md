@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.3.0] - 2026-07-02
+
+### Added
+- **Type-Safe Configuration**: Introduced `ClaveIdentityProviderConfig` to replace raw configuration map lookups with professional getters.
+- **Defensive Security Checks**: Added validation for Single Sign-On URLs and active signing keys to prevent runtime failures.
+- **Configuration Validation**: Automatic validation and safe fallback for Level of Assurance (LoA) settings.
+- **Enhanced JavaDoc**: Comprehensive documentation for all public classes and SPI methods.
+
+### Changed
+- **Robust DNI Extraction**: Refactored `ClaveAttributeMapper` to handle case-insensitivity, whitespace, and multi-valued attributes more gracefully.
+- **Improved XML Generation**: Enhanced `EidasNodeGenerator` with explicit namespace handling and defensive attribute processing.
+- **Code Refinement**: Cleaned up unused imports and added professional coding standards throughout the codebase.
+
 ## [1.2.0] - 2026-06-25
 
 ### Added
