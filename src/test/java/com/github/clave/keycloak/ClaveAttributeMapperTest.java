@@ -23,5 +23,10 @@ public class ClaveAttributeMapperTest {
         assertEquals("12345678Z", mapper.cleanDni("12345678Z"));
         assertNull(mapper.cleanDni(null));
         assertEquals("", mapper.cleanDni(""));
+
+        // New robust cases
+        assertEquals("12345678Z", mapper.cleanDni(" esp/es/12345678z "));
+        assertEquals("12345678Z", mapper.cleanDni("es/es/12345678z"));
+        assertEquals("X1234567L", mapper.cleanDni("esp/es/x1234567l"));
     }
 }

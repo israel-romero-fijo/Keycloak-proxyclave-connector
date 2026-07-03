@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.3.0] - 2026-07-03
+
+### Added
+- **Type-Safe Configuration**: Introduced `ClaveIdentityProviderConfig` for robust and type-safe access to Cl@ve-specific settings.
+- **Defensive Security Checks**: Added validation for Single Sign-On URLs and active signing keys to prevent runtime failures.
+- **Enhanced DNI Extraction**: `ClaveAttributeMapper` now features more robust identifier cleaning, handling whitespace and case-insensitivity.
+- **Improved XML Compliance**: `EidasNodeGenerator` refactored for better namespace handling and technical compliance.
+- **Comprehensive Documentation**: Full JavaDoc documentation added to all core SPI components.
+
+### Changed
+- **Code Refactoring**: Major refactor of `ClaveIdentityProvider` and `ClaveIdentityProviderFactory` to utilize the new type-safe configuration model.
+- **Version Upgrade**: Project moved to version 1.3.0 to reflect significant architectural improvements.
+
 ## [1.2.0] - 2026-06-25
 
 ### Added
