@@ -9,7 +9,14 @@ import java.util.List;
 
 /**
  * Generates eIDAS SAML extensions for AuthnRequests.
- * Supports SPType and RequestedAttributes.
+ * <p>
+ * This generator is responsible for injecting the {@code eidas:SPType} and
+ * {@code eidas:RequestedAttributes} elements into the SAML extensions block,
+ * following the technical specifications of Cl@ve 2.0.
+ * </p>
+ *
+ * @author Jules
+ * @since 1.3.0
  */
 public class EidasNodeGenerator implements SamlProtocolExtensionsAwareBuilder.NodeGenerator {
 
@@ -39,6 +46,7 @@ public class EidasNodeGenerator implements SamlProtocolExtensionsAwareBuilder.No
 
                 for (String attr : requestedAttributes) {
                     writer.writeStartElement("eidas", "RequestedAttribute", EIDAS_NS);
+                    writer.writeNamespace("eidas", EIDAS_NS); // Explicit namespace for robustness
                     writer.writeAttribute("Name", attr);
                     writer.writeAttribute("NameFormat", "urn:oasis:names:tc:SAML:2.0:attrname-format:uri");
                     writer.writeAttribute("isRequired", "true");
