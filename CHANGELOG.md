@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.3.0] - 2026-07-10
+
+### Added
+- **Type-Safe Configuration**: Introduced `ClaveIdentityProviderConfig` for structured access to provider settings.
+- **Robust Security Checks**: Added defensive validation for mandatory configuration (SSO URL, active keys) to prevent runtime failures.
+- **Improved Documentation**: Added comprehensive JavaDocs with version tracking across all SPI components.
+
+### Changed
+- **Intelligent DNI Extraction Enhancement**: Refined `ClaveAttributeMapper` to handle case-insensitivity and multi-valued attributes more robustly.
+- **Code Quality standards**: Removed redundant logic and unused imports; upgraded project structure to professional standards.
+
 ## [1.2.0] - 2026-06-25
 
 ### Added

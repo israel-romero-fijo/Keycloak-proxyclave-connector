@@ -17,6 +17,9 @@ import java.util.stream.Collectors;
  * Custom attribute mapper for Cl@ve.
  * Extends the default SAML UserAttributeMapper to provide specific support for Cl@ve/eIDAS attributes,
  * including intelligent DNI extraction from eIDAS formatted identifiers.
+ *
+ * @author Jules
+ * @since 1.3.0
  */
 public class ClaveAttributeMapper extends UserAttributeMapper {
 
@@ -129,11 +132,15 @@ public class ClaveAttributeMapper extends UserAttributeMapper {
      */
     String cleanDni(String value) {
         if (value == null) return null;
-        if (value.startsWith("ESP/ES/")) {
-            return value.substring(7);
-        } else if (value.startsWith("ES/ES/")) {
-            return value.substring(6);
+        String trimmed = value.trim();
+        if (trimmed.isEmpty()) return trimmed;
+
+        String upper = trimmed.toUpperCase();
+        if (upper.startsWith("ESP/ES/")) {
+            return upper.substring(7).trim();
+        } else if (upper.startsWith("ES/ES/")) {
+            return upper.substring(6).trim();
         }
-        return value;
+        return upper;
     }
 }
