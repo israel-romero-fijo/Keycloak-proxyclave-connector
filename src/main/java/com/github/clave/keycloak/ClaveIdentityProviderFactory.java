@@ -15,6 +15,9 @@ import java.util.List;
  * <p>
  * This factory provides default configuration suitable for Cl@ve and eIDAS,
  * including SPType and LoA settings.
+ *
+ * @author Jules
+ * @since 1.3.0
  */
 public class ClaveIdentityProviderFactory extends SAMLIdentityProviderFactory {
 
@@ -43,12 +46,12 @@ public class ClaveIdentityProviderFactory extends SAMLIdentityProviderFactory {
 
     @Override
     public ClaveIdentityProvider create(KeycloakSession session, IdentityProviderModel model) {
-        return new ClaveIdentityProvider(session, new SAMLIdentityProviderConfig(model));
+        return new ClaveIdentityProvider(session, new ClaveIdentityProviderConfig(model));
     }
 
     @Override
-    public SAMLIdentityProviderConfig createConfig() {
-        SAMLIdentityProviderConfig config = new SAMLIdentityProviderConfig();
+    public ClaveIdentityProviderConfig createConfig() {
+        ClaveIdentityProviderConfig config = new ClaveIdentityProviderConfig();
         // Set professional defaults for Cl@ve
         config.setSignSpMetadata(true);
         config.setWantAuthnRequestsSigned(true);
