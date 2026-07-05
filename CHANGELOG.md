@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.3.0] - 2026-07-10
+
+### Added
+- **Type-safe Configuration**: Introduced `ClaveIdentityProviderConfig` for structured access to provider settings.
+- **Robust Identifier Cleaning**: Enhanced `ClaveAttributeMapper` to handle case-insensitivity, whitespace, and ensure consistent uppercase formatting for DNI/NIE.
+- **Project Standardization**: Added comprehensive JavaDocs with `@author` and `@since` tags across the entire codebase.
+- **Expanded Test Suite**: New unit tests for configuration and edge cases in attribute mapping.
+
+### Changed
+- **Version Bump**: Upgraded project version to 1.3.0-SNAPSHOT.
+
 ## [1.2.0] - 2026-06-25
 
 ### Added
