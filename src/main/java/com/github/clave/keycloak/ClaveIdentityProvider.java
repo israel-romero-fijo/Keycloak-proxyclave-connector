@@ -3,7 +3,6 @@ package com.github.clave.keycloak;
 import org.jboss.logging.Logger;
 import org.keycloak.broker.provider.AuthenticationRequest;
 import org.keycloak.broker.saml.SAMLIdentityProvider;
-import org.keycloak.broker.saml.SAMLIdentityProviderConfig;
 import org.keycloak.dom.saml.v2.protocol.AuthnContextComparisonType;
 import org.keycloak.models.KeycloakSession;
 import org.keycloak.models.RealmModel;
@@ -20,63 +19,68 @@ import org.w3c.dom.Document;
 
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
-import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.cert.X509Certificate;
 
 /**
- * Identity Provider implementation for Cl@ve (Spanish Government SAML Gateway).
+ * Professional Identity Provider implementation for Cl@ve (Spanish Government SAML Gateway).
  * <p>
  * This provider extends the standard SAML Identity Provider to include eIDAS specific extensions
- * like SPType and RequestedAuthnContext for Level of Assurance (LoA).
+ * and provides enhanced security checks and logging.
+ *
+ * @author Jules
+ * @since 1.3.0
  */
 public class ClaveIdentityProvider extends SAMLIdentityProvider {
 
     private static final Logger logger = Logger.getLogger(ClaveIdentityProvider.class);
 
-    public ClaveIdentityProvider(KeycloakSession session, SAMLIdentityProviderConfig config) {
+    public ClaveIdentityProvider(KeycloakSession session, ClaveIdentityProviderConfig config) {
         super(session, config, org.keycloak.saml.validators.DestinationValidator.forProtocolMap(null));
+    }
+
+    @Override
+    public ClaveIdentityProviderConfig getConfig() {
+        return (ClaveIdentityProviderConfig) super.getConfig();
     }
 
     @Override
     public Response performLogin(AuthenticationRequest request) {
         try {
+            ClaveIdentityProviderConfig config = getConfig();
             UriInfo uriInfo = request.getUriInfo();
             RealmModel realm = request.getRealm();
+
             String issuerURL = getEntityId(uriInfo, realm);
-            String destinationUrl = getConfig().getSingleSignOnServiceUrl();
+            String destinationUrl = config.getSingleSignOnServiceUrl();
+
+            if (destinationUrl == null || destinationUrl.isEmpty()) {
+                logger.error("Cl@ve SingleSignOnServiceUrl is not configured");
+                throw new RuntimeException("Cl@ve configuration error: Missing SingleSignOnServiceUrl");
+            }
 
             SAML2AuthnRequestBuilder build = new SAML2AuthnRequestBuilder()
                 .destination(destinationUrl)
                 .issuer(issuerURL)
-                .forceAuthn(getConfig().isForceAuthn())
+                .forceAuthn(config.isForceAuthn())
                 .isPassive(false)
-                .nameIdPolicy(SAML2NameIDPolicyBuilder.format(getConfig().getNameIDPolicyFormat()));
+                .nameIdPolicy(SAML2NameIDPolicyBuilder.format(config.getNameIDPolicyFormat()));
 
-            // Add eIDAS extensions
-            String spType = getConfig().getConfig().getOrDefault(ClaveIdentityProviderFactory.CLAVE_SP_TYPE, "public");
-            String requestedAttributesStr = getConfig().getConfig().get(ClaveIdentityProviderFactory.CLAVE_REQUESTED_ATTRIBUTES);
-            List<String> requestedAttributes = Arrays.stream(requestedAttributesStr != null ? requestedAttributesStr.split(",") : new String[0])
-                    .map(String::trim)
-                    .filter(s -> !s.isEmpty())
-                    .collect(Collectors.toList());
+            // eIDAS extensions using type-safe config
+            String spType = config.getSpType();
+            List<String> requestedAttributes = config.getRequestedAttributes();
 
             build.addExtension(new EidasNodeGenerator(spType, requestedAttributes));
 
             if (logger.isDebugEnabled()) {
-                logger.debugf("Preparing Cl@ve SAML request. Issuer: %s, Destination: %s, SPType: %s, RequestedAttributes: %s",
+                logger.debugf("Preparing Cl@ve SAML request. Issuer: %s, Destination: %s, SPType: %s, Attributes: %s",
                     issuerURL, destinationUrl, spType, requestedAttributes);
             }
 
-            // Add RequestedAuthnContext (LoA)
-            String loa = getConfig().getConfig().get(ClaveIdentityProviderFactory.CLAVE_LOA);
-            if (loa == null || loa.isEmpty()) {
-                loa = ClaveIdentityProviderFactory.LOA_SUBSTANTIAL;
-            }
-
+            // LoA using type-safe config
+            String loa = config.getLoa();
             build.requestedAuthnContext(new SAML2RequestedAuthnContextBuilder()
                 .setComparison(AuthnContextComparisonType.MINIMUM)
                 .addAuthnContextClassRef(loa));
@@ -85,45 +89,51 @@ public class ClaveIdentityProvider extends SAMLIdentityProvider {
             JaxrsSAML2BindingBuilder binding = new JaxrsSAML2BindingBuilder(session)
                     .relayState(request.getState().getEncoded());
 
-            if (getConfig().isWantAuthnRequestsSigned()) {
+            if (config.isWantAuthnRequestsSigned()) {
                 KeyWrapper key = session.keys().getActiveKey(realm, KeyUse.SIG, Algorithm.RS256);
 
-                if (key != null) {
-                     SignatureAlgorithm sa;
-                     try {
-                         sa = SignatureAlgorithm.valueOf(getConfig().getSignatureAlgorithm());
-                     } catch (IllegalArgumentException | NullPointerException e) {
-                         logger.warnf("Invalid or missing signature algorithm: %s. Defaulting to RSA_SHA256.", getConfig().getSignatureAlgorithm());
-                         sa = SignatureAlgorithm.RSA_SHA256;
-                     }
-
-                     binding.signWith(key.getKid(), (PrivateKey) key.getPrivateKey(), (PublicKey) key.getPublicKey(), (X509Certificate) key.getCertificate())
-                            .signatureAlgorithm(sa)
-                            .signDocument();
+                if (key == null) {
+                    logger.errorf("No active signing key found for realm %s", realm.getName());
+                    throw new RuntimeException("Security error: No active signing key found");
                 }
+
+                SignatureAlgorithm sa;
+                try {
+                    sa = SignatureAlgorithm.valueOf(config.getSignatureAlgorithm());
+                } catch (IllegalArgumentException | NullPointerException e) {
+                    logger.warnf("Invalid or missing signature algorithm: %s. Defaulting to RSA_SHA256.", config.getSignatureAlgorithm());
+                    sa = SignatureAlgorithm.RSA_SHA256;
+                }
+
+                binding.signWith(key.getKid(), (PrivateKey) key.getPrivateKey(), (PublicKey) key.getPublicKey(), (X509Certificate) key.getCertificate())
+                        .signatureAlgorithm(sa)
+                        .signDocument();
             }
 
             Document authnDoc = build.toDocument();
-            String providerName = getConfig().getConfig().get(ClaveIdentityProviderFactory.CLAVE_PROVIDER_NAME);
+
+            // Inject ProviderName directly into the DOM to ensure it's preserved
+            String providerName = config.getProviderName();
             if (providerName != null && !providerName.isEmpty()) {
                 authnDoc.getDocumentElement().setAttribute("ProviderName", providerName);
             }
 
-            if (getConfig().isPostBindingAuthnRequest()) {
+            if (config.isPostBindingAuthnRequest()) {
                 return binding.postBinding(authnDoc).request(destinationUrl);
             } else {
                 return binding.redirectBinding(authnDoc).request(destinationUrl);
             }
 
         } catch (Exception e) {
-            logger.error("Error preparing Cl@ve SAML request", e);
-            throw new RuntimeException("Error preparing Cl@ve SAML request", e);
+            logger.error("Critical error preparing Cl@ve SAML request", e);
+            throw new RuntimeException("Critical error preparing Cl@ve SAML request", e);
         }
     }
 
     private String getEntityId(UriInfo uriInfo, RealmModel realm) {
-        if (getConfig().getEntityId() != null && !getConfig().getEntityId().isEmpty()) {
-            return getConfig().getEntityId();
+        String entityId = getConfig().getEntityId();
+        if (entityId != null && !entityId.isEmpty()) {
+            return entityId;
         }
         return uriInfo.getBaseUriBuilder()
                 .path("realms").path(realm.getName())

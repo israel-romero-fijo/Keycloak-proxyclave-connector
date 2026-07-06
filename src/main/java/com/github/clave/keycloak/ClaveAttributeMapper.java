@@ -14,9 +14,13 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * Custom attribute mapper for Cl@ve.
+ * Professional attribute mapper for Cl@ve.
+ * <p>
  * Extends the default SAML UserAttributeMapper to provide specific support for Cl@ve/eIDAS attributes,
- * including intelligent DNI extraction from eIDAS formatted identifiers.
+ * including intelligent and robust DNI extraction.
+ *
+ * @author Jules
+ * @since 1.3.0
  */
 public class ClaveAttributeMapper extends UserAttributeMapper {
 
@@ -50,7 +54,7 @@ public class ClaveAttributeMapper extends UserAttributeMapper {
 
     @Override
     public String getHelpText() {
-        return "Import attributes from Cl@ve SAML assertions into user attributes or properties, with optional DNI cleaning.";
+        return "Import attributes from Cl@ve SAML assertions with professional DNI cleaning (supports eIDAS prefixes ESP/ES/ and ES/ES/).";
     }
 
     @Override
@@ -94,12 +98,14 @@ public class ClaveAttributeMapper extends UserAttributeMapper {
             return;
         }
 
+        // Clean main context data
         Object value = context.getContextData().get(attributeName);
         if (value != null) {
             context.getContextData().put(attributeName, cleanValue(value));
         }
 
-        // Also check in SAML_ASSERTION_ATTRIBUTES if present
+        // Clean internal SAML assertion attributes map
+        @SuppressWarnings("unchecked")
         Map<String, List<String>> samlAttributes = (Map<String, List<String>>) context.getContextData().get("SAML_ASSERTION_ATTRIBUTES");
         if (samlAttributes != null && samlAttributes.containsKey(attributeName)) {
             List<String> values = samlAttributes.get(attributeName);
@@ -124,16 +130,23 @@ public class ClaveAttributeMapper extends UserAttributeMapper {
     }
 
     /**
-     * Cleans eIDAS DNI prefixes.
-     * eIDAS format is often ESP/ES/12345678Z or ES/ES/12345678Z.
+     * Cleans eIDAS DNI prefixes using a robust, case-insensitive approach.
+     * <p>
+     * eIDAS standard prefixes are "ESP/ES/" or "ES/ES/".
+     *
+     * @param value The raw identifier value.
+     * @return The cleaned identifier.
      */
     String cleanDni(String value) {
         if (value == null) return null;
-        if (value.startsWith("ESP/ES/")) {
-            return value.substring(7);
-        } else if (value.startsWith("ES/ES/")) {
-            return value.substring(6);
+        String trimmed = value.trim();
+        String upper = trimmed.toUpperCase();
+
+        if (upper.startsWith("ESP/ES/")) {
+            return trimmed.substring(7).trim().toUpperCase();
+        } else if (upper.startsWith("ES/ES/")) {
+            return trimmed.substring(6).trim().toUpperCase();
         }
-        return value;
+        return trimmed.toUpperCase();
     }
 }

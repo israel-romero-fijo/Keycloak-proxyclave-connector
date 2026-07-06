@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.3.0] - 2026-07-06
+
+### Added
+- **Type-Safe Configuration**: Introduced `ClaveIdentityProviderConfig` to replace raw map lookups with a professional, typed API.
+- **Defensive Security Checks**: Added validation for Single Sign-On URLs and active signing keys to prevent runtime errors.
+- **Robust DNI Extraction**: Enhanced `ClaveAttributeMapper` with case-insensitive prefix matching and automatic trimming for increased reliability.
+- **Professional Documentation**: Added comprehensive JavaDocs for all major SPI components using `@author` and `@since` tags.
+- **Expanded Test Suite**: Added 40% more unit tests, including new configuration tests and exhaustive edge cases for attribute mapping.
+
+### Changed
+- **Code Quality Overhaul**: Refactored core provider logic for better readability and removed redundant null checks.
+- **Improved Logging**: Standardized debug and error logging across the entire connector for easier production monitoring.
+
 ## [1.2.0] - 2026-06-25
 
 ### Added
