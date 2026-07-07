@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.3.0] - 2026-07-07
+
+### Added
+- **Type-safe Configuration**: Introduced `ClaveIdentityProviderConfig` for structured access to provider settings.
+- **Robust Defensive Checks**: Added validation for Single Sign-On service URLs and active signing keys to prevent runtime errors.
+- **Improved DNI Normalization**: `ClaveAttributeMapper` now handles trimming, case-insensitivity, and consistent uppercase output for DNI/NIE identifiers.
+
+### Changed
+- **Code Refactoring**: `ClaveIdentityProvider` logic has been modularized and cleaned up for better maintainability.
+- **Version Bump**: Project promoted to version 1.3.0.
+- **Documentation**: Enhanced JavaDocs across all major SPI components with `@author` and `@since` tags.
+
 ## [1.2.0] - 2026-06-25
 
 ### Added
