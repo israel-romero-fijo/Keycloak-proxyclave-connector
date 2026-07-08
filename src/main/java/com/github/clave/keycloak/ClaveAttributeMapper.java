@@ -17,6 +17,9 @@ import java.util.stream.Collectors;
  * Custom attribute mapper for Cl@ve.
  * Extends the default SAML UserAttributeMapper to provide specific support for Cl@ve/eIDAS attributes,
  * including intelligent DNI extraction from eIDAS formatted identifiers.
+ *
+ * @author Jules
+ * @since 1.3.0
  */
 public class ClaveAttributeMapper extends UserAttributeMapper {
 
@@ -94,14 +97,16 @@ public class ClaveAttributeMapper extends UserAttributeMapper {
             return;
         }
 
+        // Clean the main context data
         Object value = context.getContextData().get(attributeName);
         if (value != null) {
             context.getContextData().put(attributeName, cleanValue(value));
         }
 
-        // Also check in SAML_ASSERTION_ATTRIBUTES if present
-        Map<String, List<String>> samlAttributes = (Map<String, List<String>>) context.getContextData().get("SAML_ASSERTION_ATTRIBUTES");
-        if (samlAttributes != null && samlAttributes.containsKey(attributeName)) {
+        // Clean internal SAML assertion attributes map if it exists
+        Object samlAttrsObj = context.getContextData().get("SAML_ASSERTION_ATTRIBUTES");
+        if (samlAttrsObj instanceof Map) {
+            Map<String, List<String>> samlAttributes = (Map<String, List<String>>) samlAttrsObj;
             List<String> values = samlAttributes.get(attributeName);
             if (values != null) {
                 List<String> cleanedValues = values.stream()
@@ -124,16 +129,22 @@ public class ClaveAttributeMapper extends UserAttributeMapper {
     }
 
     /**
-     * Cleans eIDAS DNI prefixes.
+     * Cleans eIDAS DNI prefixes with enhanced robustness.
      * eIDAS format is often ESP/ES/12345678Z or ES/ES/12345678Z.
+     *
+     * @param value The raw identifier value.
+     * @return The cleaned identifier or the original if no prefix is found.
      */
     String cleanDni(String value) {
         if (value == null) return null;
-        if (value.startsWith("ESP/ES/")) {
-            return value.substring(7);
-        } else if (value.startsWith("ES/ES/")) {
-            return value.substring(6);
+        String trimmed = value.trim();
+        String upper = trimmed.toUpperCase();
+
+        if (upper.startsWith("ESP/ES/")) {
+            return trimmed.substring(7).trim().toUpperCase();
+        } else if (upper.startsWith("ES/ES/")) {
+            return trimmed.substring(6).trim().toUpperCase();
         }
-        return value;
+        return trimmed.toUpperCase();
     }
 }

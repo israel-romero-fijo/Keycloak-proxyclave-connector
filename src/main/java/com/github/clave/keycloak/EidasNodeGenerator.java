@@ -10,6 +10,9 @@ import java.util.List;
 /**
  * Generates eIDAS SAML extensions for AuthnRequests.
  * Supports SPType and RequestedAttributes.
+ *
+ * @author Jules
+ * @since 1.3.0
  */
 public class EidasNodeGenerator implements SamlProtocolExtensionsAwareBuilder.NodeGenerator {
 
