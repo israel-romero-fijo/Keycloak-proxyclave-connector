@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.3.0] - 2026-07-08
+
+### Added
+- **Type-safe Configuration**: Introduced `ClaveIdentityProviderConfig` for structured access to provider settings.
+- **Robustness in Attribute Mapping**: Enhanced `ClaveAttributeMapper` with case-insensitive and whitespace-tolerant DNI cleaning.
+- **Professional Documentation**: Comprehensive JavaDocs added across the codebase for better maintainability.
+- **Improved Defensive Security**: Added strict checks for mandatory configurations (SSO URLs, signing keys) to prevent runtime failures.
+- **Preservation of DOM Modifications**: Optimized SAML request building to ensure custom attributes like `ProviderName` are correctly preserved in all bindings.
+
+### Changed
+- **Code Quality Refactor**: Major internal refactoring to eliminate redundant code and improve architectural alignment with Keycloak SPIs.
+- **Expanded Test Suite**: Significant increase in test coverage, including new configuration tests and edge-case attribute mapping tests.
+
 ## [1.2.0] - 2026-06-25
 
 ### Added

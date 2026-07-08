@@ -6,12 +6,14 @@ Este proyecto proporciona un conector profesional (Identity Provider) para Keycl
 
 - **Implementación SAML 2.0 Estándar**: Basado en el protocolo SAML 2.0, compatible con los requisitos técnicos de Cl@ve 2.0.
 - **Soporte eIDAS Completo**: Inyección automática de las extensiones `SPType` y `RequestedAttributes` en las solicitudes de autenticación.
-- **Extracción Inteligente de DNI**: Mapeador de atributos que limpia automáticamente los prefijos eIDAS (`ESP/ES/`, `ES/ES/`) para obtener un DNI/NIE limpio.
+- **Extracción Inteligente de DNI**: Mapeador de atributos que limpia automáticamente los prefijos eIDAS (`ESP/ES/`, `ES/ES/`) para obtener un DNI/NIE limpio, con soporte para múltiples formatos y robustez ante mayúsculas/minúsculas.
+- **Configuración Tipada**: Arquitectura profesional con acceso tipado a la configuración del proveedor.
+- **Seguridad Defensiva**: Validaciones estrictas en tiempo de ejecución para garantizar solicitudes SAML válidas y seguras.
 - **Control de Binding**: Soporta tanto bindings **POST** como **Redirect** para las solicitudes de autenticación.
 - **Personalización de Interfaz**: Soporte para el atributo `ProviderName`, permitiendo mostrar el nombre de su organización en la pasarela de Cl@ve.
 - **Nivel de Aseguramiento (LoA)**: Configuración sencilla del LoA solicitado (Low, Substantial, High).
 - **Internacionalización**: Soporte completo para Inglés y Español en la consola de administración.
-- **Calidad de Código**: Registros de depuración (debug) detallados y suite de pruebas unitarias robusta.
+- **Calidad de Código**: Documentación técnica (JavaDoc), registros de depuración detallados y suite de pruebas unitarias exhaustiva.
 
 ## Requisitos
 
@@ -27,7 +29,7 @@ Para generar el artefacto profesional:
 mvn clean package
 ```
 
-El archivo JAR se generará en `target/keycloak-clave-connector-1.2.0-SNAPSHOT.jar`.
+El archivo JAR se generará en `target/keycloak-clave-connector-1.3.0.jar`.
 
 ## Instalación
 
