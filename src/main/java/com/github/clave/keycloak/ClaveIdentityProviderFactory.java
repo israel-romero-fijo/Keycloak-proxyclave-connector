@@ -43,12 +43,12 @@ public class ClaveIdentityProviderFactory extends SAMLIdentityProviderFactory {
 
     @Override
     public ClaveIdentityProvider create(KeycloakSession session, IdentityProviderModel model) {
-        return new ClaveIdentityProvider(session, new SAMLIdentityProviderConfig(model));
+        return new ClaveIdentityProvider(session, new ClaveIdentityProviderConfig(model));
     }
 
     @Override
-    public SAMLIdentityProviderConfig createConfig() {
-        SAMLIdentityProviderConfig config = new SAMLIdentityProviderConfig();
+    public ClaveIdentityProviderConfig createConfig() {
+        ClaveIdentityProviderConfig config = new ClaveIdentityProviderConfig();
         // Set professional defaults for Cl@ve
         config.setSignSpMetadata(true);
         config.setWantAuthnRequestsSigned(true);

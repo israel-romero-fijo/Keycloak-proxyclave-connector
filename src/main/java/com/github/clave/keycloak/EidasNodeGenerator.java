@@ -9,7 +9,12 @@ import java.util.List;
 
 /**
  * Generates eIDAS SAML extensions for AuthnRequests.
- * Supports SPType and RequestedAttributes.
+ * <p>
+ * This generator injects the {@code eidas:SPType} and {@code eidas:RequestedAttributes}
+ * extensions into the SAML AuthnRequest, as required by Cl@ve 2.0.
+ *
+ * @author Jules
+ * @since 1.3.0
  */
 public class EidasNodeGenerator implements SamlProtocolExtensionsAwareBuilder.NodeGenerator {
 
@@ -18,6 +23,12 @@ public class EidasNodeGenerator implements SamlProtocolExtensionsAwareBuilder.No
 
     private static final String EIDAS_NS = "http://eidas.europa.eu/saml-extensions";
 
+    /**
+     * Creates a new generator for eIDAS extensions.
+     *
+     * @param spType the service provider type (usually "public" or "private")
+     * @param requestedAttributes the list of URIs for attributes to request
+     */
     public EidasNodeGenerator(String spType, List<String> requestedAttributes) {
         this.spType = spType;
         this.requestedAttributes = requestedAttributes;
@@ -39,6 +50,8 @@ public class EidasNodeGenerator implements SamlProtocolExtensionsAwareBuilder.No
 
                 for (String attr : requestedAttributes) {
                     writer.writeStartElement("eidas", "RequestedAttribute", EIDAS_NS);
+                    // Explicitly declare namespace on child elements for maximum compatibility
+                    writer.writeNamespace("eidas", EIDAS_NS);
                     writer.writeAttribute("Name", attr);
                     writer.writeAttribute("NameFormat", "urn:oasis:names:tc:SAML:2.0:attrname-format:uri");
                     writer.writeAttribute("isRequired", "true");

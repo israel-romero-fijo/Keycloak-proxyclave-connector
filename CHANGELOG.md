@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.3.0] - 2026-07-09
+
+### Added
+- **Type-Safe Configuration**: Introduced `ClaveIdentityProviderConfig` for robust handling of provider settings.
+- **Enhanced DNI Cleaning**: Improved `ClaveAttributeMapper` with case-insensitive prefix matching and whitespace trimming.
+- **Improved XML Stability**: Refactored `EidasNodeGenerator` with explicit namespace declarations on all extension elements.
+- **Professional Documentation**: Added comprehensive JavaDocs for all major components following professional standards.
+- **Extended Test Suite**: Added new tests for configuration parsing and edge-case attribute mapping.
+
+### Changed
+- **Code Quality Refinement**: Refactored `ClaveIdentityProvider` for better maintainability and defensive security checks.
+- **Version Bump**: Project promoted to version 1.3.0.
+
 ## [1.2.0] - 2026-06-25
 
 ### Added
