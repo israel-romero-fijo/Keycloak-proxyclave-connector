@@ -14,18 +14,26 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * Custom attribute mapper for Cl@ve.
- * Extends the default SAML UserAttributeMapper to provide specific support for Cl@ve/eIDAS attributes,
+ * Custom attribute mapper for Cl@ve (Spanish Government SAML Gateway).
+ * <p>
+ * Extends the default SAML {@link UserAttributeMapper} to provide specific support for Cl@ve/eIDAS attributes,
  * including intelligent DNI extraction from eIDAS formatted identifiers.
+ *
+ * @author Jules
+ * @since 1.3.0
  */
 public class ClaveAttributeMapper extends UserAttributeMapper {
 
     public static final String PROVIDER_ID = "clave-user-attribute-mapper";
     public static final String CLAVE_EXTRACT_DNI = "clave.extract.dni";
 
+    /** eIDAS PersonIdentifier URI */
     public static final String PERSON_IDENTIFIER = "http://eidas.europa.eu/attributes/naturalperson/PersonIdentifier";
+    /** eIDAS CurrentGivenName URI */
     public static final String GIVEN_NAME = "http://eidas.europa.eu/attributes/naturalperson/CurrentGivenName";
+    /** eIDAS CurrentFamilyName URI */
     public static final String FAMILY_NAME = "http://eidas.europa.eu/attributes/naturalperson/CurrentFamilyName";
+    /** eIDAS DateOfBirth URI */
     public static final String DATE_OF_BIRTH = "http://eidas.europa.eu/attributes/naturalperson/DateOfBirth";
 
     @Override
@@ -124,16 +132,29 @@ public class ClaveAttributeMapper extends UserAttributeMapper {
     }
 
     /**
-     * Cleans eIDAS DNI prefixes.
-     * eIDAS format is often ESP/ES/12345678Z or ES/ES/12345678Z.
+     * Cleans eIDAS DNI prefixes from the provided string value.
+     * <p>
+     * eIDAS identifiers are typically prefixed with the country code and type,
+     * e.g., "ESP/ES/12345678Z" or "ES/ES/X1234567Y".
+     * This method removes these prefixes and returns the raw identifier, trimmed and uppercase.
+     *
+     * @param value the raw attribute value from Cl@ve
+     * @return the cleaned identifier, or the original value if no known prefix is found
      */
     String cleanDni(String value) {
-        if (value == null) return null;
-        if (value.startsWith("ESP/ES/")) {
-            return value.substring(7);
-        } else if (value.startsWith("ES/ES/")) {
-            return value.substring(6);
+        if (value == null) {
+            return null;
         }
-        return value;
+
+        String cleaned = value.trim();
+        String upper = cleaned.toUpperCase();
+
+        if (upper.startsWith("ESP/ES/")) {
+            return cleaned.substring(7).trim().toUpperCase();
+        } else if (upper.startsWith("ES/ES/")) {
+            return cleaned.substring(6).trim().toUpperCase();
+        }
+
+        return cleaned.toUpperCase();
     }
 }

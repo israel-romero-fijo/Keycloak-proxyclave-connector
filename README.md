@@ -27,7 +27,7 @@ Para generar el artefacto profesional:
 mvn clean package
 ```
 
-El archivo JAR se generará en `target/keycloak-clave-connector-1.2.0-SNAPSHOT.jar`.
+El archivo JAR se generará en `target/keycloak-clave-connector-1.3.0.jar`.
 
 ## Instalación
 
