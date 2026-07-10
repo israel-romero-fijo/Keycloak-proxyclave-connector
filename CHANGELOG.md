@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.3.0] - 2026-07-10
+
+### Added
+- **Type-Safe Configuration**: Introduced `ClaveIdentityProviderConfig` for robust management of Cl@ve-specific settings.
+- **Defensive Security Checks**: Added validation for SSO service URLs and active signing keys to prevent runtime errors.
+- **Robust DNI Extraction**: Enhanced mapping logic with automated trimming and uppercase conversion for consistent user identifiers.
+- **Improved XML Reliability**: Refined `EidasNodeGenerator` with explicit namespace declarations for all eIDAS elements.
+- **Standardized Documentation**: Comprehensive JavaDocs added to all major components for better maintainability.
+
+### Changed
+- **Architecture**: Refactored `ClaveIdentityProvider` and `ClaveIdentityProviderFactory` to utilize the new type-safe configuration layer.
+- **Mappers**: Enhanced `ClaveAttributeMapper` with better support for multi-valued attributes and cleaned DNI extraction.
+
 ## [1.2.0] - 2026-06-25
 
 ### Added
