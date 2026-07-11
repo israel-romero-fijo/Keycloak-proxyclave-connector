@@ -15,8 +15,12 @@ import java.util.stream.Collectors;
 
 /**
  * Custom attribute mapper for Cl@ve.
+ * <p>
  * Extends the default SAML UserAttributeMapper to provide specific support for Cl@ve/eIDAS attributes,
  * including intelligent DNI extraction from eIDAS formatted identifiers.
+ *
+ * @author Jules
+ * @since 1.3.0
  */
 public class ClaveAttributeMapper extends UserAttributeMapper {
 
@@ -100,6 +104,7 @@ public class ClaveAttributeMapper extends UserAttributeMapper {
         }
 
         // Also check in SAML_ASSERTION_ATTRIBUTES if present
+        @SuppressWarnings("unchecked")
         Map<String, List<String>> samlAttributes = (Map<String, List<String>>) context.getContextData().get("SAML_ASSERTION_ATTRIBUTES");
         if (samlAttributes != null && samlAttributes.containsKey(attributeName)) {
             List<String> values = samlAttributes.get(attributeName);
@@ -125,15 +130,23 @@ public class ClaveAttributeMapper extends UserAttributeMapper {
 
     /**
      * Cleans eIDAS DNI prefixes.
+     * <p>
      * eIDAS format is often ESP/ES/12345678Z or ES/ES/12345678Z.
+     * This method is case-insensitive and trims whitespace.
+     *
+     * @param value the raw attribute value.
+     * @return the cleaned DNI/NIE or the original value if no prefix is found.
      */
     String cleanDni(String value) {
         if (value == null) return null;
-        if (value.startsWith("ESP/ES/")) {
-            return value.substring(7);
-        } else if (value.startsWith("ES/ES/")) {
-            return value.substring(6);
+        String trimmedValue = value.trim();
+        String upperValue = trimmedValue.toUpperCase();
+
+        if (upperValue.startsWith("ESP/ES/")) {
+            return trimmedValue.substring(7).trim().toUpperCase();
+        } else if (upperValue.startsWith("ES/ES/")) {
+            return trimmedValue.substring(6).trim().toUpperCase();
         }
-        return value;
+        return trimmedValue.toUpperCase();
     }
 }

@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.3.0] - 2026-07-11
+
+### Added
+- **Professional JavaDocs**: Comprehensive documentation for all SPI components using `@author Jules` and `@since 1.3.0`.
+- **Type-Safe Configuration**: Introduced `ClaveIdentityProviderConfig` to replace raw map lookups with a robust configuration layer.
+- **Improved DNI Extraction**: Enhanced `ClaveAttributeMapper` with case-insensitive and whitespace-robust extraction logic.
+- **Defensive Security Checks**: Added validation for SSO service URLs and signing keys in `ClaveIdentityProvider`.
+
+### Changed
+- **Architecture Refinement**: Refactored provider and factory to utilize the new typed configuration system.
+- **Robustness Overhaul**: Improved error handling and strategic debug logging for production environments.
+- **XML Namespace Optimization**: Standardized eIDAS namespace handling in `EidasNodeGenerator` for better SAML compliance.
+
 ## [1.2.0] - 2026-06-25
 
 ### Added
